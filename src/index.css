@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+/* ────────────────────────────────────────────────────────────
+   DESIGN TOKENS — TCET-ISTE × "The Flow Party" light editorial
+   ──────────────────────────────────────────────────────────── */
+@theme {
+  --color-iste-canvas: #FDFBF7;
+  --color-iste-white: #FFFFFF;
+  --color-iste-ink: #0B1248;
+  --color-iste-body: #2D3359;
+  --color-iste-orange: #F26522;
+  --color-iste-indigo: #5546FF;
+  --color-iste-yellow: #FFE135;
+  --color-iste-mint: #00D68F;
+  --color-iste-pink: #FF6B9D;
+  --color-iste-cyan: #00B4D8;
+  --color-iste-amber: #FFB703;
+  --color-iste-lavender: #ECE9FF;
+  --color-iste-apricot: #FFF0E5;
+  --color-iste-sky: #E0F7FF;
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --shadow-hard-sm: 3px 3px 0 #0B1248;
+  --shadow-hard: 5px 5px 0 #0B1248;
+  --shadow-hard-lg: 8px 8px 0 #0B1248;
+  --shadow-hard-press: 2px 2px 0 #0B1248;
+
+  --ease-snap: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* ────────────────────────────────────────────────────────────
+   BASE
+   ──────────────────────────────────────────────────────────── */
+html {
+  background: #FDFBF7;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  color: #0B1248;
+  background: #FDFBF7;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+#root { isolation: isolate; }
+
+::selection { background: #F26522; color: #FFFFFF; }
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+img, svg { display: block; max-width: 100%; }
+
+:focus-visible { outline: 3px solid #5546FF; outline-offset: 3px; border-radius: 6px; }
+
+/* Custom scrollbar */
+html { scrollbar-width: thin; scrollbar-color: #F26522 #FDFBF7; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: #FDFBF7; border-left: 2px solid #0B1248; }
+::-webkit-scrollbar-thumb { background: #F26522; border: 2px solid #0B1248; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #5546FF; }
+
+/* Hide native cursor ONLY on fine-pointer devices once <CustomCursor/> mounts */
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * { cursor: none !important; }
+}
+
+/* ────────────────────────────────────────────────────────────
+   LENIS (smooth scroll) recommended CSS
+   ──────────────────────────────────────────────────────────── */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* ────────────────────────────────────────────────────────────
+   KEYFRAMES
+   ──────────────────────────────────────────────────────────── */
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes spin-reverse { to { transform: rotate(-360deg); } }
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes radar {
+  0% { transform: scale(0.4); opacity: 0.85; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes marquee-x { to { transform: translateX(-50%); } }
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes pop-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* ────────────────────────────────────────────────────────────
+   CUSTOM UTILITIES
+   ──────────────────────────────────────────────────────────── */
+@utility animate-spin-slow { animation: spin-slow 18s linear infinite; }
+@utility animate-spin-reverse { animation: spin-reverse 24s linear infinite; }
+@utility animate-float { animation: float-y 4s ease-in-out infinite; }
+@utility animate-wiggle { animation: wiggle 2.4s ease-in-out infinite; }
+@utility animate-radar { animation: radar 2s ease-out infinite; }
+@utility animate-blink { animation: blink 1s steps(1) infinite; }
+@utility animate-marquee { animation: marquee-x 28s linear infinite; }
+@utility animate-pop-in { animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+/* Faint architectural dot matrix */
+@utility dot-grid {
+  background-image: radial-gradient(rgba(11, 18, 72, 0.06) 1.6px, transparent 1.6px);
+  background-size: 24px 24px;
+}
+@utility dot-grid-strong {
+  background-image: radial-gradient(rgba(11, 18, 72, 0.14) 1.6px, transparent 1.6px);
+  background-size: 22px 22px;
+}
+@utility dot-grid-light {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.22) 1.6px, transparent 1.6px);
+  background-size: 24px 24px;
+}
+
+/* Neo-tactile hard shadows that physically depress */
+@utility hard-shadow { box-shadow: 5px 5px 0 #0B1248; }
+@utility hard-shadow-sm { box-shadow: 3px 3px 0 #0B1248; }
+@utility hard-shadow-lg { box-shadow: 8px 8px 0 #0B1248; }
+@utility press {
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  &:hover { transform: translate(-1px, -1px); box-shadow: 7px 7px 0 #0B1248; }
+  &:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 #0B1248; }
+}
+
+/* Display typography presets */
+@utility display-xl {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.88;
+  font-size: clamp(3.2rem, 8.5vw, 8.5rem);
+}
+@utility display-lg {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+  font-size: clamp(2.4rem, 6vw, 5.5rem);
+}
+@utility display-md {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-size: clamp(1.8rem, 3.6vw, 3.2rem);
+}
+@utility serif-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 2px currentColor;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+@utility shimmer-bg {
+  background-image: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.7) 45%, transparent 70%);
+  background-size: 200% 100%;
+  animation: shimmer 2.8s linear infinite;
+}
+
+/* ────────────────────────────────────────────────────────────
+   ACCESSIBILITY — respect reduced motion
+   ──────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
