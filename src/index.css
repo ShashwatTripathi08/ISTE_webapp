@@ -33,38 +33,41 @@
 }
 
 /* ────────────────────────────────────────────────────────────
-   BASE
+   BASE (MUST stay inside @layer base so Tailwind v4 utilities win!)
    ──────────────────────────────────────────────────────────── */
-html {
-  background: #FDFBF7;
-  -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: transparent;
+@layer base {
+  html {
+    background: #FDFBF7;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-width: thin;
+    scrollbar-color: #F26522 #FDFBF7;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    color: #0B1248;
+    background: #FDFBF7;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  #root { isolation: isolate; }
+
+  ::selection { background: #F26522; color: #FFFFFF; }
+
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; }
+  img, svg { display: block; max-width: 100%; }
+
+  :focus-visible { outline: 3px solid #5546FF; outline-offset: 3px; border-radius: 6px; }
 }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: var(--font-sans);
-  color: #0B1248;
-  background: #FDFBF7;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-}
-
-#root { isolation: isolate; }
-
-::selection { background: #F26522; color: #FFFFFF; }
-
-a { color: inherit; text-decoration: none; }
-button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
-img, svg { display: block; max-width: 100%; }
-
-:focus-visible { outline: 3px solid #5546FF; outline-offset: 3px; border-radius: 6px; }
 
 /* Custom scrollbar */
-html { scrollbar-width: thin; scrollbar-color: #F26522 #FDFBF7; }
 ::-webkit-scrollbar { width: 12px; height: 12px; }
 ::-webkit-scrollbar-track { background: #FDFBF7; border-left: 2px solid #0B1248; }
 ::-webkit-scrollbar-thumb { background: #F26522; border: 2px solid #0B1248; border-radius: 999px; }
@@ -127,7 +130,6 @@ html.lenis, html.lenis body { height: auto; }
 @utility animate-marquee { animation: marquee-x 28s linear infinite; }
 @utility animate-pop-in { animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 
-/* Faint architectural dot matrix */
 @utility dot-grid {
   background-image: radial-gradient(rgba(11, 18, 72, 0.06) 1.6px, transparent 1.6px);
   background-size: 24px 24px;
@@ -141,7 +143,6 @@ html.lenis, html.lenis body { height: auto; }
   background-size: 24px 24px;
 }
 
-/* Neo-tactile hard shadows that physically depress */
 @utility hard-shadow { box-shadow: 5px 5px 0 #0B1248; }
 @utility hard-shadow-sm { box-shadow: 3px 3px 0 #0B1248; }
 @utility hard-shadow-lg { box-shadow: 8px 8px 0 #0B1248; }
@@ -151,7 +152,6 @@ html.lenis, html.lenis body { height: auto; }
   &:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 #0B1248; }
 }
 
-/* Display typography presets */
 @utility display-xl {
   font-family: var(--font-display);
   font-weight: 800;
@@ -193,9 +193,6 @@ html.lenis, html.lenis body { height: auto; }
   animation: shimmer 2.8s linear infinite;
 }
 
-/* ────────────────────────────────────────────────────────────
-   ACCESSIBILITY — respect reduced motion
-   ──────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

@@ -12,16 +12,16 @@ const SPRING = { stiffness: 220, damping: 18, mass: 0.6 };
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 /**
- * 3D perspective tilt card with a dynamic glare sheen.
- *  • `holographic` adds a rainbow foil sweep (used by the member ID card)
- *  • Works with mouse AND touch (pointer events); resets on release
- *  • Children can use `[transform:translateZ(30px)]` for parallax depth
+ * 3D perspective tilt card:
+ *  • Hover glow renders BEHIND card contents (z-0) so it never washes out text/buttons.
+ *  • `holographic` adds a subtle foil shimmer for the 3D digital member ID card.
+ *  • Resets cleanly on touch release so iPad taps never get stuck hovered.
  */
 export default function TiltCard({
   children,
   className = '',
-  maxTilt = 10,
-  scale = 1.03,
+  maxTilt = 8,
+  scale = 1.02,
   glare = true,
   holographic = false,
   cursor = 'explore',
@@ -41,15 +41,16 @@ export default function TiltCard({
 
   const gx = useTransform(px, (v) => v * 100);
   const gy = useTransform(py, (v) => v * 100);
-  const glareBg = useMotionTemplate`radial-gradient(circle at ${gx}% ${gy}%, rgba(255,255,255,0.72), rgba(255,255,255,0) 55%)`;
+  const behindGlow = useMotionTemplate`radial-gradient(circle at ${gx}% ${gy}%, rgba(85,70,255,0.22), rgba(242,101,34,0.12) 45%, transparent 72%)`;
 
   const hA = useTransform(px, (v) => 10 + v * 20);
   const hB = useTransform(px, (v) => 28 + v * 22);
   const hC = useTransform(px, (v) => 46 + v * 22);
   const hD = useTransform(px, (v) => 64 + v * 20);
-  const holoBg = useMotionTemplate`linear-gradient(115deg, rgba(255,255,255,0) ${hA}%, rgba(85,70,255,0.40) ${hB}%, rgba(0,214,143,0.36) ${hC}%, rgba(255,225,53,0.42) ${hD}%, rgba(255,255,255,0) 100%)`;
+  const holoBg = useMotionTemplate`linear-gradient(115deg, rgba(255,255,255,0) ${hA}%, rgba(85,70,255,0.28) ${hB}%, rgba(0,214,143,0.24) ${hC}%, rgba(255,225,53,0.28) ${hD}%, rgba(255,255,255,0) 100%)`;
 
   const handleMove = (e) => {
+    if (e.pointerType === 'touch') return;
     const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
@@ -70,7 +71,7 @@ export default function TiltCard({
       {...bind}
       onPointerEnter={(e) => {
         bind.onPointerEnter(e);
-        setHovered(true);
+        if (e.pointerType !== 'touch') setHovered(true);
       }}
       onPointerMove={handleMove}
       onPointerLeave={(e) => {
@@ -85,8 +86,8 @@ export default function TiltCard({
         if (e.pointerType === 'touch') reset();
       }}
       whileHover={{ scale }}
-      whileTap={{ scale: scale * 0.98 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+      whileTap={{ scale: 0.99 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 22 }}
       className={`relative ${className}`}
       style={{
         ...style,
@@ -97,23 +98,28 @@ export default function TiltCard({
         touchAction: 'pan-y',
       }}
     >
-      {children}
-
-      {holographic && (
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[inherit]"
-          style={{ backgroundImage: holoBg, opacity: hovered ? 1 : 0.55, transition: 'opacity 0.3s' }}
-        />
-      )}
-
+      {/* Ambient hover highlight sits BEHIND card content */}
       {glare && (
         <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[inherit]"
-          style={{ backgroundImage: glareBg }}
+          className="pointer-events-none absolute -inset-2 z-0 rounded-[2.25rem] blur-md"
+          style={{ backgroundImage: behindGlow }}
           animate={{ opacity: hovered ? 1 : 0 }}
           transition={{ duration: 0.25 }}
+        />
+      )}
+
+      {/* Actual Card Content sits cleanly above */}
+      <div className="relative z-10 h-full w-full">
+        {children}
+      </div>
+
+      {/* Subtle holographic foil ONLY for the 3D Member ID Card */}
+      {holographic && (
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-20 rounded-[2rem] mix-blend-screen"
+          style={{ backgroundImage: holoBg, opacity: hovered ? 0.9 : 0.4, transition: 'opacity 0.3s' }}
         />
       )}
     </motion.div>

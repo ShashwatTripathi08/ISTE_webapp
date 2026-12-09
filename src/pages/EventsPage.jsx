@@ -45,7 +45,6 @@ const rise = {
   transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
 };
 
-/* Lock Lenis + body scroll and listen for Escape while an overlay is open */
 function useOverlayLock(open, onClose) {
   useEffect(() => {
     if (!open) return undefined;
@@ -79,7 +78,6 @@ function HeroLine({ children, delay = 0 }) {
   );
 }
 
-/* Live mini countdown pill for AC-STEM 9.0 */
 function useMiniCountdown(iso) {
   const target = useMemo(() => new Date(iso).getTime(), [iso]);
   const [now, setNow] = useState(() => Date.now());
@@ -98,7 +96,7 @@ function useMiniCountdown(iso) {
   };
 }
 
-/* ═════════════ 1 · REGISTRATION DRAWER WITH LIVE PASS PREVIEW ═════════════ */
+/* ═════════════ 1 · REGISTRATION DRAWER ═════════════ */
 function RegistrationDrawer({ open, eventTitle, onClose }) {
   const flagship = events[0];
   const tracks = flagship.tracks || ['Technical Talks', 'Competitions'];
@@ -155,7 +153,6 @@ function RegistrationDrawer({ open, eventTitle, onClose }) {
             onClick={resetAndClose}
             className="fixed inset-0 bg-iste-ink/60 backdrop-blur-sm"
           />
-
           <motion.aside
             role="dialog"
             aria-modal="true"
@@ -171,7 +168,7 @@ function RegistrationDrawer({ open, eventTitle, onClose }) {
 
             <div className="flex items-center justify-between gap-4 border-b-2 border-iste-ink pb-4">
               <div>
-                <p className="font-mono text-[11px] font-bold tracking-[0.22em] text-iste-orange">
+                <p className="font-mono text-[11px] font-bold tracking-[0.22em] text-iste-indigo">
                   INSTANT EVENT PASS
                 </p>
                 <h2 className="font-display text-2xl font-extrabold tracking-tight text-iste-ink">
@@ -206,11 +203,6 @@ function RegistrationDrawer({ open, eventTitle, onClose }) {
                   See you there,{' '}
                   <span className="serif-italic text-iste-orange">{form.name}!</span>
                 </h3>
-                <p className="mx-auto mt-3 max-w-sm text-sm font-medium text-iste-body">
-                  Present your pass code at the TCET registration desk. Your certificate will
-                  auto-sync via your Member ID once attendance is verified.
-                </p>
-
                 <div className="mt-6 rounded-[1.75rem] border-2 border-iste-ink bg-iste-yellow p-5 text-left shadow-hard">
                   <div className="flex items-center justify-between gap-2 border-b-2 border-dashed border-iste-ink/40 pb-3">
                     <span className="font-mono text-[10px] font-bold tracking-widest text-iste-ink/75">
@@ -225,20 +217,12 @@ function RegistrationDrawer({ open, eventTitle, onClose }) {
                       {copiedCode ? 'Copied' : passCode}
                     </button>
                   </div>
-                  <p className="mt-3 font-display text-xl font-extrabold text-iste-ink">
-                    {form.name}
-                  </p>
+                  <p className="mt-3 font-display text-xl font-extrabold text-iste-ink">{form.name}</p>
                   <p className="font-mono text-xs font-bold text-iste-ink/80">
                     {form.branchYear} · {form.track}
                   </p>
-                  {form.memberId && (
-                    <p className="mt-1 font-mono text-[11px] font-bold text-iste-indigo">
-                      Linked Portal ID: {form.memberId}
-                    </p>
-                  )}
                 </div>
-
-                <div className="mt-8 flex justify-center gap-3">
+                <div className="mt-8 flex justify-center">
                   <MagneticButton onClick={resetAndClose} variant="navy" size="md">
                     Done · Back to Events
                   </MagneticButton>
@@ -246,7 +230,6 @@ function RegistrationDrawer({ open, eventTitle, onClose }) {
               </motion.div>
             ) : (
               <form onSubmit={handleSubmit} className="mt-5 flex flex-1 flex-col gap-4">
-                {/* Live Mini Ticket Preview */}
                 <div className="relative overflow-hidden rounded-[1.5rem] border-2 border-iste-ink bg-iste-indigo p-4 text-white shadow-hard-sm">
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-widest text-iste-yellow">
@@ -351,7 +334,7 @@ function RegistrationDrawer({ open, eventTitle, onClose }) {
                 </div>
 
                 <div className="mt-auto pt-4">
-                  <MagneticButton type="submit" variant="orange" size="lg" className="w-full">
+                  <MagneticButton type="submit" variant="mint" size="lg" className="w-full">
                     Mint My Event Pass <ArrowUpRight size={18} />
                   </MagneticButton>
                 </div>
@@ -436,7 +419,7 @@ function EventDetailModal({ ev, onClose, onRegister }) {
                     key={tr}
                     className="inline-flex items-center gap-1.5 rounded-full border-2 border-iste-ink bg-white px-3.5 py-1 text-xs font-bold text-iste-ink"
                   >
-                    <SparkIcon size={11} color={palette.orange} /> {tr}
+                    <SparkIcon size={11} color={palette.indigo} /> {tr}
                   </span>
                 ))}
               </div>
@@ -448,7 +431,7 @@ function EventDetailModal({ ev, onClose, onRegister }) {
                   onClose();
                   onRegister(ev.title);
                 }}
-                variant="orange"
+                variant="indigo"
                 size="md"
               >
                 Register / Reserve Spot <ArrowUpRight size={18} />
@@ -464,7 +447,7 @@ function EventDetailModal({ ev, onClose, onRegister }) {
   );
 }
 
-/* ═════════════ 3 · SCROLL-DRAWN WINDING S-CURVE SVG TIMELINE ═════════════ */
+/* ═════════════ 3 · SCROLL-DRAWN ROADMAP (LARGE 01–08 BADGES) ═════════════ */
 function YearTimeline() {
   const containerRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -474,18 +457,17 @@ function YearTimeline() {
   const pathLength = useSpring(scrollYProgress, { stiffness: 160, damping: 28 });
 
   return (
-    <section className="border-t-2 border-iste-ink bg-iste-canvas px-5 py-20 dot-grid md:px-8 md:py-28">
+    <section className="border-t-2 border-iste-ink bg-[#F2FFF9] px-5 py-20 dot-grid md:px-8 md:py-28">
       <div className="mx-auto max-w-6xl">
         <motion.div {...rise} className="mb-14 text-center">
           <p className="font-mono text-xs font-bold tracking-[0.25em] text-iste-indigo">
             03 — SCROLL-DRAWN ROADMAP
           </p>
           <h2 className="display-lg mt-2 text-iste-ink">
-            THE 2026–27 <span className="serif-italic text-iste-orange">Calendar.</span>
+            THE 2026–27 <span className="serif-italic text-iste-indigo">Calendar.</span>
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-sm font-medium text-iste-body">
-            Keep scrolling to trace the winding chapter line from August onboarding straight
-            through AC-STEM 9.0, MULTICON-W, and EDU-FAIR.
+            Scroll down to trace all 8 milestones across the TCET-ISTE academic year.
           </p>
         </motion.div>
 
@@ -508,7 +490,7 @@ function YearTimeline() {
             <motion.path
               d="M50 0 C 82 70, 18 140, 50 250 C 82 360, 18 440, 50 550 C 82 660, 18 760, 50 860 C 70 930, 50 970, 50 1000"
               fill="none"
-              stroke="#F26522"
+              stroke="#5546FF"
               strokeWidth="6"
               strokeLinecap="round"
               style={{ pathLength }}
@@ -520,7 +502,7 @@ function YearTimeline() {
             aria-hidden="true"
             viewBox="0 0 12 1000"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-y-0 left-4 h-full w-3 md:hidden"
+            className="pointer-events-none absolute inset-y-0 left-7 h-full w-3 md:hidden"
           >
             <line x1="6" y1="0" x2="6" y2="1000" stroke="#0B1248" strokeOpacity="0.14" strokeWidth="6" />
             <motion.line
@@ -528,13 +510,13 @@ function YearTimeline() {
               y1="0"
               x2="6"
               y2="1000"
-              stroke="#F26522"
+              stroke="#5546FF"
               strokeWidth="6"
               style={{ pathLength }}
             />
           </svg>
 
-          <div className="flex flex-col gap-8 md:gap-10">
+          <div className="flex flex-col gap-9 md:gap-12">
             {timeline.map((item, idx) => {
               const isLeft = idx % 2 === 0;
               const isConfirmed = !item.tentative;
@@ -549,26 +531,26 @@ function YearTimeline() {
                     isLeft ? 'md:flex-row' : 'md:flex-row-reverse'
                   }`}
                 >
-                  {/* Milestone Node */}
+                  {/* Large Prominent Number Badge (01–08) */}
                   <div
-                    className="absolute left-[22px] z-10 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full border-2 border-iste-ink shadow-hard-sm md:left-1/2"
+                    className="absolute left-[34px] z-10 grid h-14 w-14 -translate-x-1/2 place-items-center rounded-2xl border-2 border-iste-ink shadow-hard md:left-1/2 md:h-16 md:w-16"
                     style={{ background: item.accent }}
                   >
                     {isConfirmed && (
-                      <span className="absolute inset-0 animate-radar rounded-full border-2 border-iste-orange" />
+                      <span className="absolute inset-0 animate-radar rounded-2xl border-2 border-iste-orange" />
                     )}
-                    <span className="font-mono text-[10px] font-extrabold text-iste-ink">
-                      {idx + 1}
+                    <span className="font-display text-2xl font-extrabold leading-none tracking-tight text-iste-ink md:text-3xl">
+                      0{idx + 1}
                     </span>
                   </div>
 
                   {/* Card */}
-                  <div className="ml-12 w-full md:ml-0 md:w-[43%]">
+                  <div className="ml-20 w-full md:ml-0 md:w-[41%]">
                     <motion.div
-                      whileHover={{ y: -4, rotate: isLeft ? -0.8 : 0.8 }}
+                      whileHover={{ y: -4, rotate: isLeft ? -0.6 : 0.6 }}
                       transition={{ type: 'spring', stiffness: 360, damping: 20 }}
                       className={`rounded-[1.75rem] border-2 border-iste-ink p-5 shadow-hard ${
-                        isConfirmed ? 'bg-iste-apricot' : 'bg-white'
+                        isConfirmed ? 'bg-iste-yellow/60' : 'bg-white'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -589,7 +571,7 @@ function YearTimeline() {
                     </motion.div>
                   </div>
 
-                  <div className="hidden md:block md:w-[43%]" />
+                  <div className="hidden md:block md:w-[41%]" />
                 </motion.div>
               );
             })}
@@ -635,10 +617,10 @@ export default function EventsPage() {
         onRegister={(title) => setDrawerEvent(title)}
       />
 
-      {/* ─── KINETIC HERO ─── */}
+      {/* ─── DISTINCT ELECTRIC MINT-TEAL HERO ─── */}
       <section
         ref={stageRef}
-        className="relative isolate overflow-hidden bg-iste-apricot px-5 pb-16 pt-32 dot-grid md:px-8 md:pt-40"
+        className="relative isolate overflow-hidden bg-[#D9FBEE] px-5 pb-16 pt-32 dot-grid md:px-8 md:pt-40"
       >
         <DraggableSticker
           constraintsRef={stageRef}
@@ -666,10 +648,10 @@ export default function EventsPage() {
         </DraggableSticker>
 
         <div className="pointer-events-none relative z-[5] mx-auto max-w-7xl">
-          <div className="mb-5 inline-flex flex-wrap items-center gap-2 rounded-full border-2 border-iste-ink bg-white px-4 py-1.5 font-mono text-xs font-bold shadow-hard-sm">
+          <div className="mb-5 inline-flex flex-wrap items-center gap-2 rounded-full border-2 border-iste-ink bg-white px-4 py-1.5 font-mono text-xs font-bold text-iste-ink shadow-hard-sm">
             <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inset-0 animate-radar rounded-full bg-iste-orange" />
-              <span className="relative h-2.5 w-2.5 rounded-full bg-iste-orange" />
+              <span className="absolute inset-0 animate-radar rounded-full bg-iste-mint" />
+              <span className="relative h-2.5 w-2.5 rounded-full bg-iste-indigo" />
             </span>
             {countdown.done
               ? 'AC-STEM 9.0 IS LIVE!'
@@ -707,46 +689,46 @@ export default function EventsPage() {
           'AUTO-CERTIFICATES',
           'PRIORITY ACCESS',
         ]}
-        tone="navy"
+        tone="indigo"
         size="sm"
         speed={2.2}
       />
 
-      {/* ─── AC-STEM 9.0 FLAGSHIP SPOTLIGHT ─── */}
-      <section className="bg-iste-canvas px-5 py-16 md:px-8 md:py-24">
+      {/* ─── AC-STEM 9.0 FLAGSHIP SPOTLIGHT (DISTINCT INDIGO + MINT PALETTE) ─── */}
+      <section className="bg-[#F2FFF9] px-5 py-16 md:px-8 md:py-24">
         <div className="mx-auto max-w-7xl">
           <motion.div
             {...rise}
             className="overflow-hidden rounded-[2.25rem] border-2 border-iste-ink bg-white shadow-hard-lg"
           >
             <div className="grid lg:grid-cols-12">
-              {/* Left vibrant panel */}
-              <div className="flex flex-col justify-between bg-iste-orange p-7 text-iste-ink sm:p-10 lg:col-span-5 lg:border-r-2 lg:border-iste-ink">
+              {/* Left vibrant Electric Indigo panel */}
+              <div className="flex flex-col justify-between bg-iste-indigo p-7 text-white dot-grid-light sm:p-10 lg:col-span-5 lg:border-r-2 lg:border-iste-ink">
                 <div>
-                  <div className="inline-flex items-center gap-2 rounded-full border-2 border-iste-ink bg-iste-yellow px-3.5 py-1 font-mono text-xs font-bold shadow-hard-sm">
+                  <div className="inline-flex items-center gap-2 rounded-full border-2 border-iste-ink bg-iste-mint px-3.5 py-1 font-mono text-xs font-extrabold text-iste-ink shadow-hard-sm">
                     <Sparkles size={14} /> FLAGSHIP SPOTLIGHT
                   </div>
-                  <h2 className="display-lg mt-5 text-iste-ink">{flagship.title}</h2>
-                  <Squiggle width={140} color={palette.ink} className="mt-2" />
-                  <p className="mt-4 text-base font-semibold leading-relaxed text-iste-ink/90">
+                  <h2 className="display-lg mt-5 text-white">{flagship.title}</h2>
+                  <Squiggle width={140} color={palette.yellow} className="mt-2" />
+                  <p className="mt-4 text-base font-medium leading-relaxed text-white/90">
                     {flagship.blurb}
                   </p>
                 </div>
 
                 <div className="mt-8 space-y-3">
-                  <div className="flex items-center gap-2.5 rounded-2xl border-2 border-iste-ink bg-white px-4 py-2.5 font-mono text-xs font-bold shadow-hard-sm">
-                    <CalendarDays size={16} className="text-iste-orange" />
+                  <div className="flex items-center gap-2.5 rounded-2xl border-2 border-iste-ink bg-white px-4 py-2.5 font-mono text-xs font-bold text-iste-ink shadow-hard-sm">
+                    <CalendarDays size={16} className="text-iste-indigo" />
                     {flagship.dateLabel} · Confirmed Date
                   </div>
-                  <div className="flex items-center gap-2.5 rounded-2xl border-2 border-iste-ink bg-white px-4 py-2.5 font-mono text-xs font-bold shadow-hard-sm">
-                    <MapPin size={16} className="text-iste-indigo" />
+                  <div className="flex items-center gap-2.5 rounded-2xl border-2 border-iste-ink bg-white px-4 py-2.5 font-mono text-xs font-bold text-iste-ink shadow-hard-sm">
+                    <MapPin size={16} className="text-iste-orange" />
                     {flagship.venue}
                   </div>
 
                   <div className="pt-3">
                     <MagneticButton
                       onClick={() => setDrawerEvent(flagship.title)}
-                      variant="navy"
+                      variant="yellow"
                       size="lg"
                       className="w-full sm:w-auto"
                     >
@@ -756,7 +738,7 @@ export default function EventsPage() {
                 </div>
               </div>
 
-              {/* Right interactive schedule stepper */}
+              {/* Right interactive schedule with PROPER bordered segmented nav bar */}
               <div className="flex flex-col justify-between p-7 sm:p-10 lg:col-span-7">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -764,7 +746,7 @@ export default function EventsPage() {
                       DAY FLOW · STEP 0{currentIdx + 1} / 0{flagship.schedule.length}
                     </p>
                     {flagship.scheduleTentative && (
-                      <span className="rounded-full border border-iste-ink/30 bg-iste-lavender px-2.5 py-0.5 font-mono text-[10px] font-bold text-iste-ink">
+                      <span className="rounded-full border-2 border-iste-ink bg-iste-yellow px-3 py-0.5 font-mono text-[10px] font-bold text-iste-ink">
                         TIMINGS TENTATIVE
                       </span>
                     )}
@@ -773,7 +755,7 @@ export default function EventsPage() {
                   {/* Stepper Progress Bar */}
                   <div className="mt-3 h-2.5 overflow-hidden rounded-full border-2 border-iste-ink bg-iste-canvas">
                     <motion.div
-                      className="h-full bg-iste-indigo"
+                      className="h-full bg-iste-mint"
                       animate={{
                         width: `${((currentIdx + 1) / flagship.schedule.length) * 100}%`,
                       }}
@@ -781,8 +763,8 @@ export default function EventsPage() {
                     />
                   </div>
 
-                  {/* Interactive Schedule Tabs */}
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  {/* Proper Segmented Schedule Nav Bar */}
+                  <div className="mt-5 grid grid-cols-2 gap-2 rounded-2xl border-2 border-iste-ink bg-iste-canvas p-2 shadow-hard-sm sm:grid-cols-4">
                     {flagship.schedule.map((slot, idx) => {
                       const active = slot.id === activeTab;
                       return (
@@ -791,16 +773,20 @@ export default function EventsPage() {
                           type="button"
                           {...filterBind}
                           onClick={() => setActiveTab(slot.id)}
-                          className="relative rounded-full border-2 border-iste-ink px-4 py-2 font-mono text-xs font-bold"
+                          className={`relative rounded-xl border-2 px-3 py-2.5 font-mono text-xs font-bold transition-colors ${
+                            active
+                              ? 'border-iste-ink text-white'
+                              : 'border-iste-ink/20 bg-white text-iste-ink hover:border-iste-ink'
+                          }`}
                         >
                           {active && (
                             <motion.span
                               layoutId="acstemScheduleTab"
                               transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                              className="absolute inset-0 rounded-full bg-iste-indigo"
+                              className="absolute inset-0 rounded-[10px] bg-iste-indigo"
                             />
                           )}
-                          <span className={`relative z-10 ${active ? 'text-white' : 'text-iste-ink'}`}>
+                          <span className="relative z-10">
                             0{idx + 1}. {slot.tab}
                           </span>
                         </button>
@@ -816,9 +802,9 @@ export default function EventsPage() {
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: -16 }}
                       transition={{ duration: 0.2 }}
-                      className="mt-5 rounded-[1.75rem] border-2 border-iste-ink bg-iste-lavender p-6 shadow-hard-sm"
+                      className="mt-5 rounded-[1.75rem] border-2 border-iste-ink bg-[#E7FFF5] p-6 shadow-hard-sm"
                     >
-                      <div className="inline-flex items-center gap-2 rounded-full border-2 border-iste-ink bg-iste-yellow px-3 py-1 font-mono text-xs font-bold text-iste-ink">
+                      <div className="inline-flex items-center gap-2 rounded-full border-2 border-iste-ink bg-iste-yellow px-3.5 py-1 font-mono text-xs font-bold text-iste-ink">
                         <Clock size={14} /> {currentSlot.time}
                       </div>
                       <h3 className="mt-3 font-display text-2xl font-extrabold text-iste-ink">
@@ -843,7 +829,7 @@ export default function EventsPage() {
                         whileHover={{ y: -2, scale: 1.04 }}
                         className="inline-flex items-center gap-1.5 rounded-full border-2 border-iste-ink bg-iste-canvas px-4 py-1.5 text-xs font-bold text-iste-ink"
                       >
-                        <SparkIcon size={12} color={palette.orange} /> {track}
+                        <SparkIcon size={12} color={palette.indigo} /> {track}
                       </motion.span>
                     ))}
                   </div>
@@ -855,7 +841,7 @@ export default function EventsPage() {
       </section>
 
       {/* ─── FILTERABLE EVENT DECK ─── */}
-      <section className="border-t-2 border-iste-ink bg-iste-lavender px-5 py-20 md:px-8 md:py-28">
+      <section className="border-t-2 border-iste-ink bg-[#E0F7FF] px-5 py-20 md:px-8 md:py-28">
         <div className="mx-auto max-w-7xl">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
             <div>
@@ -863,12 +849,12 @@ export default function EventsPage() {
                 02 — ALL CHAPTER EVENTS
               </p>
               <h2 className="display-lg mt-2 text-iste-ink">
-                PICK YOUR <span className="serif-italic text-iste-orange">Arena.</span>
+                PICK YOUR <span className="serif-italic text-iste-indigo">Arena.</span>
               </h2>
             </div>
 
-            {/* Sliding Filter Pills */}
-            <div className="flex flex-wrap gap-1.5 rounded-full border-2 border-iste-ink bg-white p-1.5 shadow-hard-sm">
+            {/* Proper Segmented Filter Bar with Clear Spacing & Borders */}
+            <div className="flex flex-wrap gap-2 rounded-2xl border-2 border-iste-ink bg-white p-2 shadow-hard-sm">
               {eventFilters.map((f) => {
                 const active = filter === f.id;
                 return (
@@ -877,18 +863,20 @@ export default function EventsPage() {
                     type="button"
                     {...filterBind}
                     onClick={() => setFilter(f.id)}
-                    className="relative rounded-full px-4 py-1.5 font-mono text-xs font-bold"
+                    className={`relative rounded-xl border-2 px-4 py-2 font-mono text-xs font-bold transition-colors ${
+                      active
+                        ? 'border-iste-ink text-iste-canvas'
+                        : 'border-iste-ink/20 bg-iste-canvas text-iste-ink hover:border-iste-ink'
+                    }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="eventFilterPill"
                         transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                        className="absolute inset-0 rounded-full bg-iste-ink"
+                        className="absolute inset-0 rounded-[10px] bg-iste-ink"
                       />
                     )}
-                    <span className={`relative z-10 ${active ? 'text-iste-canvas' : 'text-iste-ink'}`}>
-                      {f.label}
-                    </span>
+                    <span className="relative z-10">{f.label}</span>
                   </button>
                 );
               })}
@@ -907,10 +895,10 @@ export default function EventsPage() {
                   transition={{ type: 'spring', stiffness: 320, damping: 26 }}
                 >
                   <TiltCard
-                    maxTilt={7}
+                    maxTilt={6}
                     scale={1.02}
                     cursor="explore"
-                    cursorLabel="DETAILS ↗"
+                    cursorLabel="VIEW ↗"
                     onClick={() => setSelectedEvent(ev)}
                     className="h-full cursor-pointer"
                   >
@@ -960,12 +948,13 @@ export default function EventsPage() {
                         ))}
                       </div>
 
-                      <div className="mt-auto flex items-center justify-between pt-6">
-                        <span className="font-mono text-xs font-bold text-iste-ink underline">
-                          Open full brief
-                        </span>
-                        <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-iste-ink bg-white shadow-hard-sm">
-                          <ArrowUpRight size={18} />
+                      {/* Upgraded Tactile Action Pill */}
+                      <div className="mt-auto pt-6">
+                        <span className="inline-flex w-full items-center justify-between rounded-full border-2 border-iste-ink bg-white px-4 py-2.5 font-mono text-xs font-extrabold text-iste-ink shadow-hard-sm transition-colors hover:bg-iste-yellow">
+                          <span>Explore Event</span>
+                          <span className="grid h-6 w-6 place-items-center rounded-full border border-iste-ink bg-iste-yellow">
+                            <ArrowUpRight size={13} />
+                          </span>
                         </span>
                       </div>
                     </article>
@@ -977,11 +966,11 @@ export default function EventsPage() {
         </div>
       </section>
 
-      {/* ─── SCROLL-DRAWN WINDING TIMELINE ─── */}
+      {/* ─── SCROLL-DRAWN TIMELINE ─── */}
       <YearTimeline />
 
       {/* ─── BOTTOM CTA ─── */}
-      <section className="border-t-2 border-iste-ink bg-iste-yellow px-5 py-16 md:px-8">
+      <section className="border-t-2 border-iste-ink bg-iste-mint px-5 py-16 md:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6">
           <div>
             <p className="font-mono text-xs font-bold tracking-[0.2em] text-iste-ink">

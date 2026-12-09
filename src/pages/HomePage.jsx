@@ -15,6 +15,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Fingerprint,
+  Sparkles,
   Zap,
 } from 'lucide-react';
 import {
@@ -30,6 +31,7 @@ import {
 import {
   ArrowUpRight,
   CurvyArrow,
+  GearSeal,
   SparkIcon,
   StickerACSTEM,
   StickerBolt,
@@ -45,7 +47,6 @@ import DraggableSticker from '../components/motion/DraggableSticker';
 import KineticMarquee from '../components/motion/KineticMarquee';
 import { useCursorBind } from '../context/CursorContext';
 
-/* ═════════════ SHARED HELPERS ═════════════ */
 const fmt = (n) => n.toLocaleString('en-IN');
 
 const rise = {
@@ -67,7 +68,6 @@ function SectionHead({ kicker, kickerClass = 'text-iste-orange', titleClass = 't
   );
 }
 
-/** Smooth cubic path through points (Catmull-Rom → Bézier). */
 function smoothPath(pts) {
   if (pts.length < 2) return '';
   let d = `M${pts[0].x},${pts[0].y}`;
@@ -133,7 +133,10 @@ function Hero() {
         </DraggableSticker>
       ))}
 
-      <div className="pointer-events-none relative z-[5] mx-auto flex max-w-7xl flex-col justify-center" style={{ minHeight: 'calc(100svh - 11rem)' }}>
+      <div
+        className="pointer-events-none relative z-[5] mx-auto flex max-w-7xl flex-col justify-center"
+        style={{ minHeight: 'calc(100svh - 11rem)' }}
+      >
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -167,8 +170,8 @@ function Hero() {
           transition={{ delay: 1.0, duration: 0.6 }}
           className="mt-8 max-w-xl text-lg font-medium text-iste-body md:text-xl"
         >
-          Seven domains. {fmt(2040)}+ members. Flagship events, a research conference and a magazine, all run by
-          students at TCET, Kandivali.
+          Seven domains. {fmt(2040)}+ members. Flagship events, a research conference and a magazine,
+          all run by students at TCET, Kandivali.
         </motion.p>
 
         <motion.div
@@ -203,15 +206,18 @@ function Hero() {
   );
 }
 
-/* ═════════════ 2 · CROSSING RIBBONS ═════════════ */
+/* ═════════════ 2 · UNCLIPPED CROSSING RIBBONS ═════════════ */
 function Ribbons() {
   return (
-    <div className="relative h-[200px] overflow-hidden md:h-[270px]" aria-label="Chapter highlights">
-      <div className="absolute left-[-5%] top-[8%] w-[110%]">
-        <KineticMarquee items={marqueeTop} tone="orange" size="md" rotate={-3} speed={2.4} direction={1} />
+    <div
+      className="relative flex min-h-[250px] flex-col justify-center overflow-x-clip py-14 md:min-h-[320px] md:py-20"
+      aria-label="Chapter highlights"
+    >
+      <div className="relative z-10 -mx-[6vw] w-[112vw]">
+        <KineticMarquee items={marqueeTop} tone="orange" size="md" rotate={-2.2} speed={2.2} direction={1} />
       </div>
-      <div className="absolute left-[-5%] top-[40%] w-[110%]">
-        <KineticMarquee items={marqueeBottom} tone="navy" size="md" rotate={3} speed={2.4} direction={-1} />
+      <div className="relative z-20 -mx-[6vw] -mt-2 w-[112vw] md:-mt-4">
+        <KineticMarquee items={marqueeBottom} tone="navy" size="md" rotate={2.2} speed={2.2} direction={-1} />
       </div>
     </div>
   );
@@ -220,71 +226,68 @@ function Ribbons() {
 /* ═════════════ 3 · BENTO INFOGRAPHICS ═════════════ */
 const CARD = 'flex h-full flex-col rounded-[2rem] border-2 border-iste-ink p-5 shadow-hard md:p-7';
 
-/* — 3a · Member growth curve — */
+/* — 3a · Interactive Member Growth Curve (Touch & Mouse reliable) — */
 const GW = 600;
-const GH = 300;
-const BASE = 240;
-const gy = (v) => BASE - (v / 2200) * 190;
+const GH = 290;
+const BASE = 235;
+const gy = (v) => BASE - (v / 2200) * 185;
 const pctX = (x) => (x / GW) * 100;
 const pctY = (y) => (y / GH) * 100;
 
 function GrowthCard() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-60px' });
-  const [active, setActive] = useState(null);
+  const [selected, setSelected] = useState(memberGrowth.length - 1);
 
-  const pts = useMemo(() => memberGrowth.map((d, i) => ({ ...d, x: 60 + i * 120, y: gy(d.total) })), []);
+  const pts = useMemo(() => memberGrowth.map((d, i) => ({ ...d, x: 64 + i * 118, y: gy(d.total) })), []);
   const line = useMemo(() => smoothPath(pts), [pts]);
   const first = pts[0];
   const last = pts[pts.length - 1];
   const area = `${line} L${last.x},${BASE} L${first.x},${BASE} Z`;
   const paidPt = { x: last.x, y: gy(last.paid) };
 
-  let tip = null;
-  if (active === 'paid') {
-    tip = {
-      key: 'paid',
-      left: pctX(paidPt.x),
-      top: pctY(paidPt.y),
-      shift: '-translate-x-[88%]',
-      year: '2026–27 · ACTIVE',
-      big: `${fmt(last.paid)}+`,
-      note: 'Paid ₹354 members this term.',
-    };
-  } else if (typeof active === 'number') {
-    const p = pts[active];
-    tip = {
-      key: p.id,
-      left: pctX(p.x),
-      top: pctY(p.y),
-      shift: active === 0 ? '-translate-x-[12%]' : active >= 3 ? '-translate-x-[88%]' : '-translate-x-1/2',
-      year: p.year,
-      big: active === pts.length - 1 ? `${fmt(p.total)}+` : fmt(p.total),
-      note: p.note,
-    };
-  }
+  const activeInfo =
+    selected === 'paid'
+      ? {
+          year: '2026–27 · ACTIVE PAID',
+          big: `${fmt(last.paid)}+`,
+          note: 'Active ₹354 student members enrolled this academic year.',
+          accent: palette.orange,
+        }
+      : {
+          year: pts[selected]?.year || last.year,
+          big: selected === pts.length - 1 ? `${fmt(pts[selected].total)}+` : fmt(pts[selected].total),
+          note: pts[selected]?.note || last.note,
+          accent: palette.yellow,
+        };
 
   return (
-    <TiltCard cursor="default" maxTilt={3} scale={1.01} className="md:col-span-4">
+    <TiltCard cursor="default" maxTilt={2.5} scale={1.01} className="md:col-span-4">
       <div className={`${CARD} bg-white`}>
-        <p className="font-mono text-xs font-bold tracking-[0.2em] text-iste-orange">MEMBER GROWTH</p>
-        <h3 className="display-md mt-2">
-          {fmt(2040)}+ and <span className="serif-italic text-iste-indigo">climbing.</span>
-        </h3>
-        <p className="mt-1 font-mono text-[11px] font-bold text-iste-body/70">Hover or tap a node for the milestone.</p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="font-mono text-xs font-bold tracking-[0.2em] text-iste-orange">MEMBER GROWTH</p>
+            <h3 className="display-md mt-2">
+              {fmt(2040)}+ and <span className="serif-italic text-iste-indigo">climbing.</span>
+            </h3>
+          </div>
+          <span className="rounded-full border-2 border-iste-ink bg-iste-canvas px-3 py-1 font-mono text-[10px] font-bold text-iste-body">
+            TAP ANY NODE OR YEAR
+          </span>
+        </div>
 
-        <div ref={ref} className="relative mt-5">
+        <div ref={ref} className="relative mt-4">
           <svg viewBox={`0 0 ${GW} ${GH}`} className="h-auto w-full" role="img" aria-label="Member growth from 2022–23 to 2026–27">
             <defs>
               <linearGradient id="growth-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={palette.orange} stopOpacity="0.38" />
+                <stop offset="0%" stopColor={palette.orange} stopOpacity="0.34" />
                 <stop offset="100%" stopColor={palette.orange} stopOpacity="0" />
               </linearGradient>
             </defs>
             {[0, 1000, 2000].map((v) => (
               <g key={v}>
-                <line x1="44" x2="576" y1={gy(v)} y2={gy(v)} stroke={palette.ink} strokeOpacity="0.14" strokeDasharray="4 6" />
-                <text x="38" y={gy(v) + 4} textAnchor="end" fontFamily="'JetBrains Mono', monospace" fontSize="10" fontWeight="700" fill={palette.body}>
+                <line x1="48" x2="574" y1={gy(v)} y2={gy(v)} stroke={palette.ink} strokeOpacity="0.14" strokeDasharray="4 6" />
+                <text x="42" y={gy(v) + 4} textAnchor="end" fontFamily="'JetBrains Mono', monospace" fontSize="10" fontWeight="700" fill={palette.body}>
                   {fmt(v)}
                 </text>
               </g>
@@ -294,7 +297,7 @@ function GrowthCard() {
               fill="url(#growth-fill)"
               initial={{ opacity: 0 }}
               animate={{ opacity: inView ? 1 : 0 }}
-              transition={{ delay: 0.9, duration: 0.7 }}
+              transition={{ delay: 0.7, duration: 0.7 }}
             />
             <motion.path
               d={line}
@@ -304,7 +307,7 @@ function GrowthCard() {
               strokeLinecap="round"
               initial={{ pathLength: 0 }}
               animate={{ pathLength: inView ? 1 : 0 }}
-              transition={{ duration: 1.4, ease: 'easeInOut' }}
+              transition={{ duration: 1.2, ease: 'easeInOut' }}
             />
             <motion.line
               x1={paidPt.x}
@@ -316,81 +319,117 @@ function GrowthCard() {
               strokeDasharray="5 6"
               initial={{ opacity: 0 }}
               animate={{ opacity: inView ? 1 : 0 }}
-              transition={{ delay: 1.6 }}
+              transition={{ delay: 1.3 }}
             />
-            {pts.map((p) => (
+            {pts.map((p, idx) => (
               <text
                 key={p.id}
                 x={p.x}
-                y="272"
+                y="268"
                 textAnchor="middle"
                 fontFamily="'JetBrains Mono', monospace"
                 fontSize="11"
                 fontWeight="700"
-                fill={palette.ink}
+                fill={selected === idx ? palette.orange : palette.ink}
               >
                 {p.year}
               </text>
             ))}
           </svg>
 
-          {/* Interactive nodes (real buttons → keyboard & touch friendly) */}
-          {pts.map((p, i) => (
-            <motion.button
-              key={p.id}
-              type="button"
-              aria-label={`${p.year}: ${fmt(p.total)} registered members`}
-              className="absolute grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-iste-ink bg-iste-yellow"
-              style={{ left: `${pctX(p.x)}%`, top: `${pctY(p.y)}%` }}
-              initial={{ scale: 0 }}
-              animate={{ scale: inView ? 1 : 0 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 14, delay: 0.5 + i * 0.22 }}
-              whileHover={{ scale: 1.4 }}
-              whileTap={{ scale: 0.9 }}
-              onPointerEnter={() => setActive(i)}
-              onPointerLeave={() => setActive(null)}
-              onFocus={() => setActive(i)}
-              onBlur={() => setActive(null)}
-              onClick={() => setActive(i)}
-            >
-              {i === pts.length - 1 && <span className="absolute inset-0 animate-radar rounded-full border-2 border-iste-orange" />}
-            </motion.button>
-          ))}
+          {/* Large touch-friendly interactive nodes */}
+          {pts.map((p, i) => {
+            const isSelected = selected === i;
+            return (
+              <motion.button
+                key={p.id}
+                type="button"
+                aria-label={`${p.year}: ${fmt(p.total)} registered members`}
+                className={`absolute grid h-7 w-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-iste-ink transition-colors ${
+                  isSelected ? 'z-20 bg-iste-orange shadow-hard-sm' : 'z-10 bg-iste-yellow'
+                }`}
+                style={{ left: `${pctX(p.x)}%`, top: `${pctY(p.y)}%` }}
+                initial={{ scale: 0 }}
+                animate={{ scale: inView ? (isSelected ? 1.25 : 1) : 0 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 16 }}
+                whileHover={{ scale: 1.3 }}
+                whileTap={{ scale: 0.92 }}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === 'mouse') setSelected(i);
+                }}
+                onClick={() => setSelected(i)}
+              >
+                {isSelected && <span className="h-2 w-2 rounded-full bg-white" />}
+              </motion.button>
+            );
+          })}
 
+          {/* Paid 750+ node */}
           <motion.button
             type="button"
             aria-label={`2026–27: ${fmt(last.paid)} active paid members`}
-            className="absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-iste-ink bg-iste-orange"
+            className={`absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-iste-ink ${
+              selected === 'paid' ? 'z-20 bg-iste-indigo shadow-hard-sm' : 'z-10 bg-iste-orange'
+            }`}
             style={{ left: `${pctX(paidPt.x)}%`, top: `${pctY(paidPt.y)}%` }}
             initial={{ scale: 0 }}
-            animate={{ scale: inView ? 1 : 0 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 14, delay: 1.7 }}
-            whileHover={{ scale: 1.5 }}
-            whileTap={{ scale: 0.9 }}
-            onPointerEnter={() => setActive('paid')}
-            onPointerLeave={() => setActive(null)}
-            onFocus={() => setActive('paid')}
-            onBlur={() => setActive(null)}
-            onClick={() => setActive('paid')}
+            animate={{ scale: inView ? (selected === 'paid' ? 1.28 : 1) : 0 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 16 }}
+            whileHover={{ scale: 1.35 }}
+            whileTap={{ scale: 0.92 }}
+            onPointerEnter={(e) => {
+              if (e.pointerType === 'mouse') setSelected('paid');
+            }}
+            onClick={() => setSelected('paid')}
           />
+        </div>
 
-          <AnimatePresence>
-            {tip && (
-              <motion.div
-                key={tip.key}
-                initial={{ opacity: 0, y: 8, scale: 0.9 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 4, scale: 0.95 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                className={`pointer-events-none absolute z-20 w-52 -translate-y-[128%] rounded-2xl border-2 border-iste-ink bg-iste-yellow p-3 shadow-hard-sm ${tip.shift}`}
-                style={{ left: `${tip.left}%`, top: `${tip.top}%` }}
-              >
-                <p className="font-mono text-[10px] font-bold tracking-widest text-iste-ink/70">{tip.year}</p>
-                <p className="font-display text-3xl font-extrabold leading-none tracking-tight text-iste-ink">{tip.big}</p>
-                <p className="mt-1 text-xs font-semibold leading-snug text-iste-ink">{tip.note}</p>
-              </motion.div>
-            )}
-          </AnimatePresence>
+        {/* Always-readable Interactive Milestone Readout Strip */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={String(selected)}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18 }}
+            className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-iste-ink p-4 shadow-hard-sm"
+            style={{ background: activeInfo.accent }}
+          >
+            <div>
+              <p className="font-mono text-[10px] font-bold tracking-widest text-iste-ink/75">
+                {activeInfo.year}
+              </p>
+              <p className="mt-0.5 text-sm font-bold text-iste-ink">{activeInfo.note}</p>
+            </div>
+            <p className="font-display text-3xl font-extrabold leading-none text-iste-ink">
+              {activeInfo.big}
+            </p>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Quick Year Selector Pills for effortless iPad tapping */}
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {pts.map((p, idx) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setSelected(idx)}
+              className={`rounded-full border-2 border-iste-ink px-3 py-1 font-mono text-[10px] font-bold transition-colors ${
+                selected === idx ? 'bg-iste-ink text-iste-canvas' : 'bg-iste-canvas text-iste-ink hover:bg-iste-yellow'
+              }`}
+            >
+              {p.year}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setSelected('paid')}
+            className={`rounded-full border-2 border-iste-ink px-3 py-1 font-mono text-[10px] font-bold transition-colors ${
+              selected === 'paid' ? 'bg-iste-orange text-iste-ink' : 'bg-iste-apricot text-iste-ink hover:bg-iste-orange'
+            }`}
+          >
+            ₹354 Paid ({fmt(last.paid)}+)
+          </button>
         </div>
       </div>
     </TiltCard>
@@ -418,12 +457,12 @@ function DonutCard() {
   const hoveredDomain = domains.find((d) => d.id === hovered);
 
   return (
-    <TiltCard cursor="default" maxTilt={4} scale={1.02} className="md:col-span-2">
+    <TiltCard cursor="default" maxTilt={3} scale={1.01} className="md:col-span-2">
       <div className={`${CARD} bg-iste-lavender`}>
         <p className="font-mono text-xs font-bold tracking-[0.2em] text-iste-indigo">DOMAIN SPLIT</p>
         <h3 className="display-md mt-2">7 ways to plug in.</h3>
 
-        <div ref={ref} className="relative mx-auto mt-4 aspect-square w-full max-w-[250px]">
+        <div ref={ref} className="relative mx-auto mt-4 aspect-square w-full max-w-[240px]">
           <svg viewBox="0 0 200 200" className="h-full w-full" role="img" aria-label="Donut chart of the seven domains">
             <g transform="rotate(-90 100 100)">
               <circle cx="100" cy="100" r={R} fill="none" stroke={palette.ink} strokeOpacity="0.08" strokeWidth="34" />
@@ -467,8 +506,12 @@ function DonutCard() {
               >
                 {hoveredDomain ? (
                   <>
-                    <p className="font-display text-3xl font-extrabold leading-none">{Math.round((hoveredDomain.weight / total) * 100)}%</p>
-                    <p className="mt-1 font-mono text-[10px] font-bold tracking-widest">{hoveredDomain.short.toUpperCase()}</p>
+                    <p className="font-display text-3xl font-extrabold leading-none">
+                      {Math.round((hoveredDomain.weight / total) * 100)}%
+                    </p>
+                    <p className="mt-1 font-mono text-[10px] font-bold tracking-widest">
+                      {hoveredDomain.short.toUpperCase()}
+                    </p>
                   </>
                 ) : (
                   <>
@@ -488,9 +531,12 @@ function DonutCard() {
                 type="button"
                 onPointerEnter={() => setHovered(d.id)}
                 onPointerLeave={() => setHovered(null)}
-                onFocus={() => setHovered(d.id)}
-                onBlur={() => setHovered(null)}
-                className="flex w-full items-center gap-2 rounded-full border-2 border-transparent px-2 py-1 text-left text-xs font-bold transition-colors hover:border-iste-ink hover:bg-white"
+                onClick={() => setHovered(d.id)}
+                className={`flex w-full items-center gap-2 rounded-full border-2 px-2 py-1 text-left text-xs font-bold transition-colors ${
+                  hovered === d.id
+                    ? 'border-iste-ink bg-white'
+                    : 'border-transparent hover:border-iste-ink hover:bg-white'
+                }`}
               >
                 <span className="h-3 w-3 shrink-0 rounded-full border-2 border-iste-ink" style={{ background: d.accent }} />
                 {d.short}
@@ -499,7 +545,10 @@ function DonutCard() {
           ))}
         </ul>
 
-        <Link to="/domains" className="mt-auto inline-flex items-center gap-1 pt-4 font-mono text-xs font-bold text-iste-indigo hover:underline">
+        <Link
+          to="/domains"
+          className="mt-auto inline-flex items-center gap-1 pt-4 font-mono text-xs font-bold text-iste-indigo hover:underline"
+        >
           See all domains <ArrowUpRight size={14} />
         </Link>
       </div>
@@ -507,7 +556,7 @@ function DonutCard() {
   );
 }
 
-/* — 3c · Live countdown + radar ping — */
+/* — 3c · Upgraded Aesthetic Split-Flap Live Countdown — */
 function useCountdown(iso) {
   const target = useMemo(() => new Date(iso).getTime(), [iso]);
   const [now, setNow] = useState(() => Date.now());
@@ -526,24 +575,45 @@ function useCountdown(iso) {
   };
 }
 
-function Digit({ value, label }) {
+function SplitFlapTile({ value, label, accent = false }) {
   const text = String(value).padStart(2, '0');
   return (
-    <div className="flex flex-col items-center gap-1.5">
-      <div className="relative grid h-16 w-14 place-items-center overflow-hidden rounded-2xl border-2 border-iste-ink bg-white font-mono text-3xl font-bold text-iste-ink shadow-hard-sm sm:h-20 sm:w-[4.5rem] sm:text-4xl">
+    <div className="flex flex-1 flex-col items-center gap-2">
+      <div
+        className={`relative grid h-20 w-full min-w-[3.7rem] place-items-center overflow-hidden rounded-2xl border-2 border-iste-ink shadow-hard-sm sm:h-24 ${
+          accent ? 'bg-iste-orange text-iste-ink' : 'bg-iste-canvas text-iste-ink'
+        }`}
+      >
+        {/* Top flap shading + split crease */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-1/2 border-b border-iste-ink/20 bg-white/30"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1 top-1/2 h-2 w-1 -translate-y-1/2 rounded-full bg-iste-ink/40"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-1 top-1/2 h-2 w-1 -translate-y-1/2 rounded-full bg-iste-ink/40"
+        />
+
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={text}
-            initial={{ y: '70%', opacity: 0 }}
+            initial={{ y: '65%', opacity: 0 }}
             animate={{ y: '0%', opacity: 1 }}
-            exit={{ y: '-70%', opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+            exit={{ y: '-65%', opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+            className="relative z-10 font-mono text-3xl font-extrabold tracking-tight sm:text-4xl"
           >
             {text}
           </motion.span>
         </AnimatePresence>
       </div>
-      <span className="font-mono text-[10px] font-bold tracking-widest text-white/80">{label}</span>
+      <span className="font-mono text-[10px] font-bold tracking-[0.22em] text-iste-yellow">
+        {label}
+      </span>
     </div>
   );
 }
@@ -553,41 +623,66 @@ function CountdownCard() {
   const t = useCountdown(flagship.startsAtISO);
 
   return (
-    <TiltCard cursor="default" maxTilt={4} scale={1.02} className="md:col-span-3">
-      <div className={`${CARD} relative overflow-hidden bg-iste-indigo text-white dot-grid-light`}>
-        {/* Radar */}
-        <div className="pointer-events-none absolute -right-8 -top-8 grid h-40 w-40 place-items-center" aria-hidden="true">
-          {[0, 0.66, 1.33].map((delay) => (
-            <span
-              key={delay}
-              className="absolute h-16 w-16 animate-radar rounded-full border-2 border-iste-yellow"
-              style={{ animationDelay: `${delay}s` }}
-            />
-          ))}
-          <span className="relative h-4 w-4 rounded-full border-2 border-iste-ink bg-iste-yellow" />
+    <TiltCard cursor="default" maxTilt={3} scale={1.01} className="md:col-span-3">
+      <div className={`${CARD} relative overflow-hidden bg-gradient-to-br from-iste-ink via-[#191E6E] to-iste-indigo text-white`}>
+        {/* Decorative subtle spinning watermark seal */}
+        <div className="pointer-events-none absolute -bottom-12 -right-10 opacity-15" aria-hidden="true">
+          <GearSeal size={180} />
         </div>
 
-        <p className="font-mono text-xs font-bold tracking-[0.2em] text-iste-yellow">LIVE COUNTDOWN</p>
-        <h3 className="display-md mt-2 max-w-[14ch]">{flagship.title}</h3>
-        <p className="mt-1 font-mono text-xs font-bold text-white/80">{flagship.dateLabel} · TCET, Kandivali (E)</p>
+        {/* Status Header */}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-2 rounded-full border-2 border-iste-ink bg-iste-yellow px-3.5 py-1 font-mono text-[11px] font-extrabold text-iste-ink shadow-hard-sm">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inset-0 animate-radar rounded-full bg-iste-orange" />
+              <span className="relative h-2 w-2 rounded-full bg-iste-orange" />
+            </span>
+            LIVE COUNTDOWN
+          </span>
+          <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1 font-mono text-[11px] font-bold text-white/90">
+            {flagship.dateLabel}
+          </span>
+        </div>
 
-        <div className="relative mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3" role="timer" aria-live="off">
+        <div className="relative z-10 mt-5">
+          <h3 className="display-lg text-white">
+            {flagship.title.split(' ')[0]}{' '}
+            <span className="serif-italic font-normal text-iste-yellow">
+              {flagship.title.split(' ')[1]}
+            </span>
+          </h3>
+          <p className="mt-1.5 flex items-center gap-1.5 font-mono text-xs font-bold text-white/75">
+            <Sparkles size={13} className="text-iste-yellow" /> TCET, Kandivali (East) · Auto-Certificates Enabled
+          </p>
+        </div>
+
+        {/* Aesthetic Split-Flap Timer Rack */}
+        <div
+          className="relative z-10 mt-6 rounded-[1.5rem] border-2 border-iste-ink bg-iste-ink/60 p-3.5 backdrop-blur-xs"
+          role="timer"
+          aria-live="off"
+        >
           {t.done ? (
-            <p className="font-display text-4xl font-extrabold tracking-tight">It’s happening. Go go go! 🎉</p>
+            <p className="py-4 text-center font-display text-3xl font-extrabold text-iste-yellow">
+              AC-STEM 9.0 IS LIVE! 🎉
+            </p>
           ) : (
-            <>
-              <Digit value={t.d} label="DAYS" />
-              <Digit value={t.h} label="HRS" />
-              <Digit value={t.m} label="MIN" />
-              <Digit value={t.s} label="SEC" />
-            </>
+            <div className="flex items-start gap-2.5 sm:gap-3">
+              <SplitFlapTile value={t.d} label="DAYS" />
+              <SplitFlapTile value={t.h} label="HRS" />
+              <SplitFlapTile value={t.m} label="MIN" />
+              <SplitFlapTile value={t.s} label="SEC" accent />
+            </div>
           )}
         </div>
 
-        <div className="mt-auto pt-6">
+        <div className="relative z-10 mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
           <MagneticButton to="/events" variant="yellow" size="md">
-            Reserve your spot <ArrowUpRight size={18} />
+            Reserve Your Spot <ArrowUpRight size={18} />
           </MagneticButton>
+          <span className="font-mono text-[10px] font-bold tracking-widest text-white/70">
+            DOORS OPEN 09:00 IST
+          </span>
         </div>
       </div>
     </TiltCard>
@@ -605,11 +700,11 @@ function MembershipCard() {
   const perDay = chapter.feeINR / (4 * 365);
 
   return (
-    <TiltCard cursor="default" maxTilt={4} scale={1.02} className="md:col-span-3">
+    <TiltCard cursor="default" maxTilt={3} scale={1.01} className="md:col-span-3">
       <div className={`${CARD} bg-iste-apricot`}>
         <p className="font-mono text-xs font-bold tracking-[0.2em] text-iste-orange">MEMBERSHIP VALUE</p>
         <div className="mt-2 flex flex-wrap items-end gap-x-4 gap-y-1">
-          <h3 className="display-lg">₹{chapter.feeINR}</h3>
+          <h3 className="display-lg text-iste-ink">₹{chapter.feeINR}</h3>
           <p className="pb-1 font-mono text-xs font-bold text-iste-body">
             ≈ ₹{perYear.toFixed(2)} / year · ≈ ₹{perDay.toFixed(2)} / day
           </p>
@@ -637,18 +732,18 @@ function MembershipCard() {
             const Icon = BENEFIT_ICONS[b.id];
             const onDark = b.accent === palette.indigo;
             return (
-              <motion.div
+              <Link
                 key={b.id}
-                whileHover={{ y: -5, rotate: -1.5, scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 16 }}
-                className={`rounded-2xl border-2 border-iste-ink p-3 ${onDark ? 'text-white' : 'text-iste-ink'}`}
+                to="/portal"
+                className={`block rounded-2xl border-2 border-iste-ink p-3 shadow-hard-sm transition-transform hover:-translate-y-1 ${
+                  onDark ? 'text-white' : 'text-iste-ink'
+                }`}
                 style={{ background: b.accent }}
               >
                 <Icon size={20} strokeWidth={2.5} />
                 <p className="mt-2 font-display text-base font-extrabold leading-tight tracking-tight">{b.title}</p>
                 <p className="mt-1 text-[11px] font-medium leading-snug opacity-90">{b.detail}</p>
-              </motion.div>
+              </Link>
             );
           })}
         </div>
@@ -685,15 +780,15 @@ function ExploreChip() {
   return (
     <span
       {...bind}
-      className="inline-flex items-center gap-1 rounded-full border-2 border-iste-ink bg-white px-3 py-1 font-mono text-xs font-bold"
+      className="inline-flex items-center gap-1 rounded-full border-2 border-iste-ink bg-white px-3.5 py-1.5 font-mono text-xs font-bold text-iste-ink shadow-hard-sm"
     >
-      Details <ArrowUpRight size={14} />
+      Explore <ArrowUpRight size={14} />
     </span>
   );
 }
 
 function DeckCard({ ev, index, draggedRef }) {
-  const rot = index % 2 === 0 ? -1.6 : 1.6;
+  const rot = index % 2 === 0 ? -1.4 : 1.4;
   const upcoming = ev.tags.includes('upcoming');
   return (
     <motion.div
@@ -744,7 +839,7 @@ function DeckCard({ ev, index, draggedRef }) {
         <div className="mt-auto flex items-center justify-between gap-2 pt-5">
           <div className="flex flex-wrap gap-1.5">
             {ev.tracks.slice(0, 2).map((t) => (
-              <span key={t} className="rounded-full border-2 border-iste-ink bg-white px-2.5 py-0.5 text-[11px] font-bold">
+              <span key={t} className="rounded-full border-2 border-iste-ink bg-white px-2.5 py-0.5 text-[11px] font-bold text-iste-ink">
                 {t}
               </span>
             ))}
@@ -793,7 +888,7 @@ function EventDeck() {
           kicker="02 — EVENTS"
           kickerClass="text-iste-ink"
           right={
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <MagneticButton onClick={() => nudge(-1)} variant="white" size="sm" cursor="click" cursorLabel="PREV" aria-label="Previous events">
                 <ChevronLeft size={18} strokeWidth={3} />
               </MagneticButton>
@@ -801,7 +896,7 @@ function EventDeck() {
                 <ChevronRight size={18} strokeWidth={3} />
               </MagneticButton>
               <MagneticButton to="/events" variant="navy" size="sm">
-                All events <ArrowUpRight size={16} />
+                All Events <ArrowUpRight size={16} />
               </MagneticButton>
             </div>
           }
@@ -869,7 +964,7 @@ const TICKS = [
     no: '03',
     title: 'The Committee',
     line: '20 humans, one loud chapter.',
-    more: 'Faculty, core, heads and joints. Tilt the trading cards and say hi.',
+    more: 'Faculty, Core slides, paired Domain Heads and Joints. Meet everyone running TCET-ISTE.',
     bg: 'bg-iste-mint',
     fg: 'text-iste-ink',
   },
@@ -993,7 +1088,6 @@ function FinalCTA() {
   );
 }
 
-/* ═════════════ PAGE ═════════════ */
 export default function HomePage() {
   return (
     <main>

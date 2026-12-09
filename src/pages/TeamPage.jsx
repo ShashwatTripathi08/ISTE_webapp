@@ -1,32 +1,140 @@
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Copy, Phone, Search, Users, X } from 'lucide-react';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  GraduationCap,
+  Phone,
+  Sparkles,
+  Users,
+} from 'lucide-react';
 import {
   chapter,
-  committee,
+  core,
+  faculty,
   getDomainById,
-  hierarchy,
+  heads,
+  joints,
   palette,
-  teamTabs,
 } from '../data/isteData';
 import {
   ArrowUpRight,
   SparkIcon,
-  StarBurst,
   StickerMembers,
 } from '../components/graphics/BrandVectors';
 import MagneticButton from '../components/motion/MagneticButton';
-import TiltCard from '../components/motion/TiltCard';
 import DraggableSticker from '../components/motion/DraggableSticker';
 import { useCursorBind } from '../context/CursorContext';
 
-const TIER_LABELS = {
-  faculty: 'FACULTY',
-  core: 'ISTE CORE',
-  head: 'HEAD',
-  joint: 'JOINT',
-};
+const TEAM_SECTIONS = [
+  { id: 'faculty', label: 'Faculty', count: faculty.length },
+  { id: 'core', label: 'Core', count: core.length },
+  { id: 'heads', label: 'Heads', count: heads.length },
+  { id: 'joints', label: 'Joints', count: joints.length },
+];
+
+const CORE_SLIDE_STYLES = [
+  {
+    bg: '#5546FF',
+    fg: '#FFFFFF',
+    badgeBg: '#FFE135',
+    badgeFg: '#0B1248',
+    focus: 'Chapter Vision, Strategy & Institutional Leadership',
+    motto: 'Steering TCET-ISTE into a new era of flagship events, student portals, and hands-on engineering culture.',
+  },
+  {
+    bg: '#F26522',
+    fg: '#0B1248',
+    badgeBg: '#FFFFFF',
+    badgeFg: '#0B1248',
+    focus: 'Cross-Domain Execution & Member Experience',
+    motto: 'Uniting all seven domains so every flagship festival, conference, and workshop runs seamlessly from idea to stage.',
+  },
+  {
+    bg: '#00D68F',
+    fg: '#0B1248',
+    badgeBg: '#0B1248',
+    badgeFg: '#FDFBF7',
+    focus: 'Operations, Official Records & Chapter Coordination',
+    motto: 'Keeping schedules tight, communications crystal clear, and official documentation on point across 2026–27.',
+  },
+];
+
+/* Paired leadership clusters: each Head matched directly with their Domain Joint */
+const HEAD_JOINT_PAIRS = [
+  {
+    id: 'sponsorship-pr',
+    title: 'Sponsorship & PR',
+    accent: '#5546FF',
+    tint: '#ECE9FF',
+    onAccent: '#FFFFFF',
+    domainId: 'pr',
+    head: heads.find((h) => h.id === 'anushka-verma'),
+    joint: joints.find((j) => j.id === 'tanishq-dahiphale'),
+  },
+  {
+    id: 'technical',
+    title: 'Technical Domain',
+    accent: '#00B4D8',
+    tint: '#E0F7FF',
+    onAccent: '#0B1248',
+    domainId: 'technical',
+    head: heads.find((h) => h.id === 'rachita-parab'),
+    joint: joints.find((j) => j.id === 'pranjal-baing'),
+  },
+  {
+    id: 'creative-web',
+    title: 'Webmaster & Creative',
+    accent: '#F26522',
+    tint: '#FFF0E5',
+    onAccent: '#0B1248',
+    domainId: 'creative',
+    head: heads.find((h) => h.id === 'raed-tanwar'),
+    joint: joints.find((j) => j.id === 'manya-kasat'),
+  },
+  {
+    id: 'inhouse-events',
+    title: 'Event Manager · Inhouse',
+    accent: '#FFE135',
+    tint: '#FFF6C2',
+    onAccent: '#0B1248',
+    domainId: 'inhouse',
+    head: heads.find((h) => h.id === 'krishna-agrawal'),
+    joint: joints.find((j) => j.id === 'dishant-jadav'),
+  },
+  {
+    id: 'publication',
+    title: 'Publication Domain',
+    accent: '#FF6B9D',
+    tint: '#FFE4EE',
+    onAccent: '#0B1248',
+    domainId: 'publication',
+    head: heads.find((h) => h.id === 'shreya-dafal'),
+    joint: joints.find((j) => j.id === 'nishant-kumar'),
+  },
+  {
+    id: 'treasurer-hospitality',
+    title: 'Treasurer & Hospitality',
+    accent: '#FFB703',
+    tint: '#FFF1CC',
+    onAccent: '#0B1248',
+    domainId: 'hospitality',
+    head: heads.find((h) => h.id === 'satyam-choudhary'),
+    joint: null,
+  },
+];
+
+const initialsOf = (name) =>
+  name
+    .replace(/^(Dr\.|Mr\.|Ms\.)\s+/i, '')
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
 function HeroLine({ children, delay = 0 }) {
   return (
@@ -43,142 +151,466 @@ function HeroLine({ children, delay = 0 }) {
   );
 }
 
-/* Custom rich geometric SVG avatar card portrait per member */
-function GeometricPortrait({ initials, shape, accent }) {
+/* Reusable Phone + Copy Pill */
+function PhoneActions({ phone, name, copiedId, onCopy }) {
+  if (!phone) return null;
   return (
-    <div className="relative flex h-24 w-full items-center justify-center overflow-hidden rounded-2xl border-2 border-iste-ink bg-iste-canvas">
-      {/* Subtle geometric backdrop per shape */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 200 100"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-25"
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      <a
+        href={`tel:${phone}`}
+        className="inline-flex items-center gap-1.5 rounded-full border-2 border-iste-ink bg-iste-yellow px-3.5 py-1 font-mono text-xs font-bold text-iste-ink hover:bg-iste-orange"
       >
-        {shape === 'circle' && (
-          <>
-            <circle cx="100" cy="50" r="36" fill="none" stroke="#0B1248" strokeWidth="2" />
-            <circle cx="100" cy="50" r="56" fill="none" stroke="#0B1248" strokeWidth="2" strokeDasharray="5 5" />
-          </>
-        )}
-        {shape === 'squircle' && (
-          <path d="M0 20 H200 M0 50 H200 M0 80 H200 M50 0 V100 M150 0 V100" stroke="#0B1248" strokeWidth="1.5" />
-        )}
-        {shape === 'diamond' && (
-          <path d="M-20 100 L80 0 M40 100 L140 0 M100 100 L200 0 M160 100 L240 20" stroke="#0B1248" strokeWidth="2" />
-        )}
-        {shape === 'blob' && (
-          <>
-            <circle cx="30" cy="25" r="14" fill={accent} />
-            <circle cx="170" cy="75" r="18" fill={accent} />
-          </>
-        )}
-      </svg>
+        <Phone size={12} /> {phone}
+      </a>
+      <button
+        type="button"
+        aria-label={`Copy ${name}'s phone`}
+        onClick={() => onCopy(phone)}
+        className="inline-flex items-center gap-1 rounded-full border-2 border-iste-ink bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-iste-ink hover:bg-iste-mint"
+      >
+        {copiedId === phone ? <Check size={12} /> : <Copy size={12} />}
+        {copiedId === phone ? 'Copied' : 'Copy'}
+      </button>
+    </div>
+  );
+}
 
-      {/* Monogram Emblem */}
-      <div
-        className={`relative z-10 grid h-16 w-16 place-items-center border-2 border-iste-ink shadow-hard-sm ${
-          shape === 'circle'
-            ? 'rounded-full'
-            : shape === 'diamond'
-            ? 'rotate-45 rounded-xl'
-            : shape === 'blob'
-            ? 'rounded-[38%_62%_55%_45%/45%_42%_58%_55%]'
-            : 'rounded-2xl'
-        }`}
-        style={{ background: accent }}
-      >
-        <span
-          className={`font-display text-2xl font-extrabold tracking-tight text-iste-ink ${
-            shape === 'diamond' ? '-rotate-45' : ''
-          }`}
-        >
-          {initials}
+/* ═════════════ 1 · CLEAN TOP-DOWN CHAPTER ARCHITECTURE PYRAMID ═════════════ */
+function ChapterOrgDiagram({ activeTab, onSelect }) {
+  const bind = useCursorBind('click');
+
+  const boxClass = (id) =>
+    `flex flex-col items-center justify-center rounded-2xl border-2 border-iste-ink px-5 py-3.5 text-center shadow-hard-sm transition-all ${
+      activeTab === id
+        ? 'bg-iste-ink text-iste-canvas -translate-y-0.5'
+        : 'bg-iste-canvas text-iste-ink hover:bg-iste-yellow'
+    }`;
+
+  return (
+    <div className="rounded-[2.25rem] border-2 border-iste-ink bg-white p-6 shadow-hard-lg sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-iste-ink/10 pb-4">
+        <p className="font-mono text-xs font-bold tracking-[0.22em] text-iste-indigo">
+          CHAPTER ARCHITECTURE · TAP ANY LEVEL TO JUMP
+        </p>
+        <span className="rounded-full border-2 border-iste-ink bg-iste-yellow px-3 py-0.5 font-mono text-[11px] font-bold text-iste-ink">
+          2026–27 STRUCTURE
         </span>
+      </div>
+
+      <div className="mx-auto mt-6 flex max-w-3xl flex-col items-center">
+        {/* Level 1: Faculty */}
+        <motion.button
+          type="button"
+          {...bind}
+          whileTap={{ scale: 0.97 }}
+          onClick={() => onSelect('faculty')}
+          className={`w-full max-w-xs ${boxClass('faculty')}`}
+        >
+          <span className="font-mono text-[10px] font-bold tracking-widest opacity-75">
+            MENTORSHIP TIER
+          </span>
+          <span className="mt-0.5 font-display text-lg font-extrabold">
+            Faculty Incharge (5)
+          </span>
+        </motion.button>
+
+        {/* Connector */}
+        <div className="h-6 w-0.5 bg-iste-ink" aria-hidden="true" />
+
+        {/* Level 2: Core */}
+        <motion.button
+          type="button"
+          {...bind}
+          whileTap={{ scale: 0.97 }}
+          onClick={() => onSelect('core')}
+          className={`w-full max-w-sm ${boxClass('core')}`}
+        >
+          <span className="font-mono text-[10px] font-bold tracking-widest opacity-75">
+            EXECUTIVE BOARD
+          </span>
+          <span className="mt-0.5 font-display text-lg font-extrabold">
+            ISTE Core — Chair, Vice Chair &amp; Secretary (3)
+          </span>
+        </motion.button>
+
+        {/* Branching Connector */}
+        <div className="relative h-7 w-full max-w-md" aria-hidden="true">
+          <div className="absolute left-1/2 top-0 h-3.5 w-0.5 -translate-x-1/2 bg-iste-ink" />
+          <div className="absolute left-1/4 right-1/4 top-3.5 h-0.5 bg-iste-ink" />
+          <div className="absolute left-1/4 top-3.5 h-3.5 w-0.5 bg-iste-ink" />
+          <div className="absolute right-1/4 top-3.5 h-3.5 w-0.5 bg-iste-ink" />
+        </div>
+
+        {/* Level 3: Heads + Joints side-by-side */}
+        <div className="grid w-full max-w-xl grid-cols-2 gap-4">
+          <motion.button
+            type="button"
+            {...bind}
+            whileTap={{ scale: 0.97 }}
+            onClick={() => onSelect('heads')}
+            className={boxClass('heads')}
+          >
+            <span className="font-mono text-[10px] font-bold tracking-widest opacity-75">
+              DOMAIN LEADERSHIP
+            </span>
+            <span className="mt-0.5 font-display text-lg font-extrabold">
+              Domain Heads (6)
+            </span>
+          </motion.button>
+
+          <motion.button
+            type="button"
+            {...bind}
+            whileTap={{ scale: 0.97 }}
+            onClick={() => onSelect('joints')}
+            className={boxClass('joints')}
+          >
+            <span className="font-mono text-[10px] font-bold tracking-widest opacity-75">
+              CO-LEADERSHIP
+            </span>
+            <span className="mt-0.5 font-display text-lg font-extrabold">
+              Joints (6)
+            </span>
+          </motion.button>
+        </div>
+
+        {/* Connector to Working Committee */}
+        <div className="h-5 w-0.5 bg-iste-ink" aria-hidden="true" />
+        <div className="rounded-full border-2 border-iste-ink bg-iste-mint px-5 py-1.5 font-mono text-xs font-extrabold text-iste-ink shadow-hard-sm">
+          + 20+ Working Committee Builders Across 7 Domains
+        </div>
       </div>
     </div>
   );
 }
 
-/* ═════════════ HIERARCHY SVG TREE INFOGRAPHIC ═════════════ */
-function HierarchyTree({ activeTier, onSelectTier }) {
-  const bind = useCursorBind('click');
+/* ═════════════ 2 · FACULTY SECTION (FEATURED + MENTOR GRID) ═════════════ */
+function FacultySection() {
+  const counsellor = faculty[0];
+  const advisor = faculty[1];
+  const incharges = faculty.slice(2);
 
   return (
-    <div className="rounded-[2.25rem] border-2 border-iste-ink bg-white p-6 shadow-hard-lg sm:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-mono text-xs font-bold tracking-[0.22em] text-iste-indigo">
-          CHAPTER ARCHITECTURE · TAP ANY TIER TO FILTER
-        </p>
-        <span className="rounded-full border border-iste-ink bg-iste-yellow px-3 py-0.5 font-mono text-[11px] font-bold text-iste-ink">
-          20 LEADS + 20+ WORKING COMMITTEE
-        </span>
+    <div className="space-y-6">
+      {/* Top 2 Lead Mentors */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="flex flex-col justify-between rounded-[2rem] border-2 border-iste-ink bg-iste-indigo p-7 text-white shadow-hard-lg dot-grid-light">
+          <div className="flex items-start justify-between gap-4">
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-iste-ink bg-iste-yellow px-3.5 py-1 font-mono text-xs font-extrabold text-iste-ink">
+              <GraduationCap size={14} /> BRANCH COUNSELLOR
+            </span>
+            <span className="grid h-16 w-16 place-items-center rounded-2xl border-2 border-iste-ink bg-white font-display text-2xl font-extrabold text-iste-ink shadow-hard-sm">
+              {initialsOf(counsellor.name)}
+            </span>
+          </div>
+          <div className="mt-8">
+            <h2 className="display-md text-white">{counsellor.name}</h2>
+            <p className="mt-2 font-mono text-xs font-bold text-iste-yellow">
+              {counsellor.role} · {chapter.name}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between rounded-[2rem] border-2 border-iste-ink bg-iste-yellow p-7 text-iste-ink shadow-hard-lg">
+          <div className="flex items-start justify-between gap-4">
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-iste-ink bg-white px-3.5 py-1 font-mono text-xs font-extrabold text-iste-ink">
+              <GraduationCap size={14} /> FACULTY ADVISOR
+            </span>
+            <span className="grid h-16 w-16 place-items-center rounded-2xl border-2 border-iste-ink bg-iste-ink font-display text-2xl font-extrabold text-iste-yellow shadow-hard-sm">
+              {initialsOf(advisor.name)}
+            </span>
+          </div>
+          <div className="mt-8">
+            <h2 className="display-md text-iste-ink">{advisor.name}</h2>
+            <p className="mt-2 font-mono text-xs font-bold text-iste-body">
+              {advisor.role} · {chapter.college}
+            </p>
+          </div>
+        </div>
       </div>
 
-      {/* Animated SVG Connector Line (Desktop) */}
-      <div className="relative mt-6">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1000 36"
-          className="hidden h-9 w-full md:block"
-          preserveAspectRatio="none"
-        >
-          <line
-            x1="100"
-            y1="18"
-            x2="900"
-            y2="18"
-            stroke="#0B1248"
-            strokeWidth="3"
-            strokeDasharray="6 6"
-          />
-          {[100, 300, 500, 700, 900].map((cx, idx) => (
-            <g key={cx}>
-              <circle
-                cx={cx}
-                cy="18"
-                r="7"
-                fill={idx === 1 ? palette.orange : palette.yellow}
-                stroke="#0B1248"
-                strokeWidth="2.5"
-              />
-            </g>
-          ))}
-        </svg>
+      {/* 3 Faculty Incharges */}
+      <div className="grid gap-5 md:grid-cols-3">
+        {incharges.map((f, i) => (
+          <div
+            key={f.id}
+            className="flex items-center gap-4 rounded-[1.75rem] border-2 border-iste-ink bg-white p-5 shadow-hard"
+          >
+            <div
+              className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-2 border-iste-ink font-display text-xl font-extrabold text-iste-ink shadow-hard-sm"
+              style={{
+                background: i === 0 ? palette.mint : i === 1 ? palette.pink : palette.cyan,
+              }}
+            >
+              {initialsOf(f.name)}
+            </div>
+            <div>
+              <span className="font-mono text-[10px] font-bold tracking-widest text-iste-indigo">
+                {f.role.toUpperCase()}
+              </span>
+              <h3 className="mt-0.5 font-display text-xl font-extrabold text-iste-ink">
+                {f.name}
+              </h3>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
-        <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-5">
-          {hierarchy.map((node, i) => {
-            const selected = activeTier === node.id;
+/* ═════════════ 3 · ISTE CORE INTERACTIVE SLIDESHOW (1 CORE MEMBER PER SLIDE) ═════════════ */
+function CoreSlidesSection() {
+  const [slide, setSlide] = useState(0);
+  const member = core[slide];
+  const style = CORE_SLIDE_STYLES[slide % CORE_SLIDE_STYLES.length];
+
+  const prev = () => setSlide((s) => (s - 1 + core.length) % core.length);
+  const next = () => setSlide((s) => (s + 1) % core.length);
+
+  return (
+    <div className="space-y-6">
+      {/* Slide Indicator & Arrows */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-2">
+          {core.map((c, idx) => {
+            const active = idx === slide;
             return (
-              <motion.button
-                key={node.id}
+              <button
+                key={c.id}
                 type="button"
-                {...bind}
-                whileHover={{ y: -4 }}
-                whileTap={{ scale: 0.96 }}
-                onClick={() => onSelectTier(node.id)}
-                className={`flex flex-col justify-between rounded-2xl border-2 border-iste-ink p-4 text-left shadow-hard-sm transition-colors ${
-                  selected
-                    ? 'bg-iste-ink text-iste-canvas'
-                    : 'bg-iste-canvas text-iste-ink hover:bg-iste-yellow'
+                onClick={() => setSlide(idx)}
+                className={`rounded-full border-2 border-iste-ink px-4 py-2 font-mono text-xs font-bold transition-all ${
+                  active
+                    ? 'bg-iste-ink text-iste-canvas shadow-hard-sm'
+                    : 'bg-white text-iste-ink hover:bg-iste-yellow'
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-bold opacity-75">TIER 0{i + 1}</span>
-                  <span
-                    className={`rounded-full border border-iste-ink px-2 py-0.5 font-mono text-xs font-bold ${
-                      selected ? 'bg-iste-orange text-iste-ink' : 'bg-white text-iste-ink'
-                    }`}
-                  >
-                    {node.count}
-                  </span>
-                </div>
-                <p className="mt-3 font-display text-base font-extrabold leading-tight">
-                  {node.label}
-                </p>
-              </motion.button>
+                0{idx + 1}. {c.role}
+              </button>
             );
           })}
         </div>
+
+        <div className="flex items-center gap-2">
+          <MagneticButton onClick={prev} variant="white" size="sm" aria-label="Previous core member">
+            <ChevronLeft size={18} strokeWidth={3} />
+          </MagneticButton>
+          <span className="px-2 font-mono text-xs font-extrabold text-iste-ink">
+            0{slide + 1} / 0{core.length}
+          </span>
+          <MagneticButton onClick={next} variant="white" size="sm" aria-label="Next core member">
+            <ChevronRight size={18} strokeWidth={3} />
+          </MagneticButton>
+        </div>
       </div>
+
+      {/* Full-Width Spotlight Slide */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={member.id}
+          initial={{ opacity: 0, x: 40, scale: 0.98 }}
+          animate={{ opacity: 1, x: 0, scale: 1 }}
+          exit={{ opacity: 0, x: -40, scale: 0.98 }}
+          transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+          className="relative overflow-hidden rounded-[2.5rem] border-2 border-iste-ink p-8 shadow-hard-lg sm:p-12"
+          style={{ background: style.bg, color: style.fg }}
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-12 right-4 font-display text-[13rem] font-extrabold leading-none opacity-15"
+          >
+            0{slide + 1}
+          </span>
+
+          <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-8">
+              <span
+                className="inline-flex items-center gap-2 rounded-full border-2 border-iste-ink px-4 py-1.5 font-mono text-xs font-extrabold shadow-hard-sm"
+                style={{ background: style.badgeBg, color: style.badgeFg }}
+              >
+                <Sparkles size={14} /> ISTE CORE {chapter.term} · SLIDE 0{slide + 1}
+              </span>
+
+              <h2 className="display-xl mt-6">{member.name}</h2>
+              <p className="mt-3 font-serif text-3xl italic opacity-95 sm:text-4xl">
+                {member.role}
+              </p>
+
+              <p className="mt-6 max-w-xl text-base font-semibold leading-relaxed opacity-90">
+                {style.motto}
+              </p>
+
+              <div className="mt-6 inline-block rounded-2xl border-2 border-iste-ink bg-white/95 px-4 py-2.5 font-mono text-xs font-bold text-iste-ink shadow-hard-sm">
+                Focus: {style.focus}
+              </div>
+            </div>
+
+            <div className="flex justify-start lg:col-span-4 lg:justify-end">
+              <div className="grid h-44 w-44 place-items-center rounded-[2rem] border-2 border-iste-ink bg-iste-canvas font-display text-6xl font-extrabold text-iste-ink shadow-hard-lg sm:h-56 sm:w-56 sm:text-7xl">
+                {initialsOf(member.name)}
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ═════════════ 4 · HEADS SECTION (PAIRED WITH THEIR MATCHING JOINT) ═════════════ */
+function HeadsPairedSection({ copiedId, onCopy }) {
+  return (
+    <div className="space-y-4">
+      <p className="font-mono text-xs font-bold tracking-[0.18em] text-iste-body">
+        EACH DOMAIN HEAD IS PAIRED DIRECTLY WITH THEIR CO-LEAD SO YOU KNOW EXACTLY WHO RUNS WHAT.
+      </p>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        {HEAD_JOINT_PAIRS.map((pair) => (
+          <article
+            key={pair.id}
+            className="flex flex-col overflow-hidden rounded-[2rem] border-2 border-iste-ink shadow-hard"
+            style={{ background: pair.tint }}
+          >
+            {/* Domain Header Band */}
+            <div
+              className="flex items-center justify-between gap-3 border-b-2 border-iste-ink px-6 py-4"
+              style={{ background: pair.accent, color: pair.onAccent }}
+            >
+              <div className="flex items-center gap-2">
+                <SparkIcon size={15} color="currentColor" />
+                <h2 className="font-display text-2xl font-extrabold tracking-tight">
+                  {pair.title}
+                </h2>
+              </div>
+              <Link
+                to="/domains"
+                className="inline-flex items-center gap-1 rounded-full border-2 border-iste-ink bg-white px-3 py-1 font-mono text-[10px] font-extrabold text-iste-ink"
+              >
+                Domain Brief <ArrowUpRight size={11} />
+              </Link>
+            </div>
+
+            {/* Paired Lead Cards */}
+            <div className={`grid flex-1 gap-4 p-5 ${pair.joint ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
+              {/* Head */}
+              {pair.head && (
+                <div className="flex flex-col justify-between rounded-2xl border-2 border-iste-ink bg-white p-5 shadow-hard-sm">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full border border-iste-ink bg-iste-ink px-2.5 py-0.5 font-mono text-[10px] font-bold text-iste-canvas">
+                        DOMAIN HEAD
+                      </span>
+                      <span
+                        className="grid h-10 w-10 place-items-center rounded-xl border-2 border-iste-ink font-display text-sm font-extrabold text-iste-ink"
+                        style={{ background: pair.accent, color: pair.onAccent }}
+                      >
+                        {initialsOf(pair.head.name)}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 font-display text-xl font-extrabold text-iste-ink">
+                      {pair.head.name}
+                    </h3>
+                    <p className="mt-0.5 text-xs font-semibold text-iste-body">
+                      {pair.head.role}
+                    </p>
+                  </div>
+                  <PhoneActions
+                    phone={pair.head.phone}
+                    name={pair.head.name}
+                    copiedId={copiedId}
+                    onCopy={onCopy}
+                  />
+                </div>
+              )}
+
+              {/* Paired Joint */}
+              {pair.joint && (
+                <div className="flex flex-col justify-between rounded-2xl border-2 border-iste-ink bg-iste-canvas p-5 shadow-hard-sm">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full border border-iste-ink bg-iste-yellow px-2.5 py-0.5 font-mono text-[10px] font-bold text-iste-ink">
+                        JOINT LEAD
+                      </span>
+                      <span className="grid h-10 w-10 place-items-center rounded-xl border-2 border-iste-ink bg-white font-display text-sm font-extrabold text-iste-ink">
+                        {initialsOf(pair.joint.name)}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 font-display text-xl font-extrabold text-iste-ink">
+                      {pair.joint.name}
+                    </h3>
+                    <p className="mt-0.5 text-xs font-semibold text-iste-body">
+                      {pair.joint.role}
+                    </p>
+                  </div>
+                  <PhoneActions
+                    phone={pair.joint.phone}
+                    name={pair.joint.name}
+                    copiedId={copiedId}
+                    onCopy={onCopy}
+                  />
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ═════════════ 5 · JOINTS DIRECTORY SECTION ═════════════ */
+function JointsSection({ copiedId, onCopy }) {
+  return (
+    <div className="grid gap-5 md:grid-cols-2">
+      {joints.map((j) => {
+        const domainObj = j.domainId ? getDomainById(j.domainId) : null;
+        const matchedHead = j.domainId
+          ? heads.find((h) => h.domainId === j.domainId)
+          : core.find((c) => c.role === 'Secretary');
+
+        return (
+          <div
+            key={j.id}
+            className="flex flex-col justify-between rounded-[1.75rem] border-2 border-iste-ink bg-white p-6 shadow-hard"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div
+                  className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-2 border-iste-ink font-display text-xl font-extrabold text-iste-ink shadow-hard-sm"
+                  style={{ background: domainObj ? domainObj.accent : palette.orange }}
+                >
+                  {initialsOf(j.name)}
+                </div>
+                <div>
+                  <span className="rounded-full border border-iste-ink bg-iste-lavender px-2.5 py-0.5 font-mono text-[10px] font-bold text-iste-indigo">
+                    {domainObj ? `${domainObj.short.toUpperCase()} DOMAIN` : 'SECRETARIAT'}
+                  </span>
+                  <h3 className="mt-1.5 font-display text-2xl font-extrabold text-iste-ink">
+                    {j.name}
+                  </h3>
+                  <p className="text-xs font-semibold text-iste-body">{j.role}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t-2 border-iste-ink/10 pt-4">
+              {matchedHead && (
+                <p className="font-mono text-[11px] font-bold text-iste-body">
+                  Works with <span className="text-iste-ink">{matchedHead.name}</span>
+                </p>
+              )}
+              <PhoneActions
+                phone={j.phone}
+                name={j.name}
+                copiedId={copiedId}
+                onCopy={onCopy}
+              />
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -186,39 +618,24 @@ function HierarchyTree({ activeTier, onSelectTier }) {
 /* ═════════════ MAIN TEAM PAGE ═════════════ */
 export default function TeamPage() {
   const stageRef = useRef(null);
-  const gridRef = useRef(null);
-  const [tier, setTier] = useState('all');
-  const [query, setQuery] = useState('');
+  const contentRef = useRef(null);
+  const [activeTab, setActiveTab] = useState('core');
   const [copiedId, setCopiedId] = useState('');
   const tabBind = useCursorBind('click');
 
-  const visibleMembers = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return committee.filter((m) => {
-      if (tier !== 'all' && m.tier !== tier) return false;
-      if (!q) return true;
-      const dom = m.domainId ? getDomainById(m.domainId)?.name.toLowerCase() || '' : '';
-      return (
-        m.name.toLowerCase().includes(q) ||
-        m.role.toLowerCase().includes(q) ||
-        dom.includes(q)
-      );
-    });
-  }, [tier, query]);
-
-  const selectTierAndScroll = (nextTier) => {
-    setTier(nextTier);
-    if (gridRef.current) {
-      const y = gridRef.current.getBoundingClientRect().top + window.scrollY - 110;
-      if (window.__lenis) window.__lenis.scrollTo(y, { duration: 0.8 });
-      else window.scrollTo({ top: y, behavior: 'smooth' });
-    }
+  const handleCopy = (phone) => {
+    navigator.clipboard?.writeText(phone);
+    setCopiedId(phone);
+    window.setTimeout(() => setCopiedId(''), 1800);
   };
 
-  const handleCopy = (id, phone) => {
-    navigator.clipboard?.writeText(phone);
-    setCopiedId(id);
-    window.setTimeout(() => setCopiedId(''), 1800);
+  const selectAndScroll = (tabId) => {
+    setActiveTab(tabId);
+    if (contentRef.current) {
+      const y = contentRef.current.getBoundingClientRect().top + window.scrollY - 110;
+      if (window.__lenis) window.__lenis.scrollTo(y, { duration: 0.7 });
+      else window.scrollTo({ top: y, behavior: 'smooth' });
+    }
   };
 
   return (
@@ -226,7 +643,7 @@ export default function TeamPage() {
       {/* ─── HERO ─── */}
       <section
         ref={stageRef}
-        className="relative isolate overflow-hidden bg-iste-mint/35 px-5 pb-16 pt-32 dot-grid md:px-8 md:pt-40"
+        className="relative isolate overflow-hidden bg-[#FFE8F0] px-5 pb-16 pt-32 dot-grid md:px-8 md:pt-40"
       >
         <DraggableSticker
           constraintsRef={stageRef}
@@ -238,215 +655,89 @@ export default function TeamPage() {
         </DraggableSticker>
 
         <div className="mx-auto max-w-7xl">
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div>
-              <p className="font-mono text-xs font-bold tracking-[0.25em] text-iste-indigo">
-                03 — COMMITTEE {chapter.term}
-              </p>
-              <h1 className="display-xl mt-3 max-w-4xl text-iste-ink">
-                <HeroLine delay={0.2}>THE HUMANS</HeroLine>
-                <HeroLine delay={0.34}>
-                  BEHIND THE{' '}
-                  <span className="serif-italic font-normal normal-case tracking-normal text-iste-orange">
-                    Hype.
-                  </span>
-                </HeroLine>
-              </h1>
-              <p className="mt-5 max-w-2xl text-lg font-medium text-iste-body">
-                Five faculty mentors, three Core leads, six Heads, six Joints, and a 20+ strong
-                Working Committee building TCET-ISTE.
-              </p>
-            </div>
-
-            <div className="hidden md:block lg:hidden">
-              <StarBurst size={115} fill={palette.yellow}>
-                <div className="text-center">
-                  <p className="font-display text-2xl font-extrabold leading-none text-iste-ink">
-                    20+
-                  </p>
-                  <p className="font-mono text-[9px] font-bold text-iste-ink">BUILDERS</p>
-                </div>
-              </StarBurst>
-            </div>
-          </div>
+          <p className="font-mono text-xs font-bold tracking-[0.25em] text-iste-indigo">
+            03 — COMMITTEE {chapter.term}
+          </p>
+          <h1 className="display-xl mt-3 max-w-4xl text-iste-ink">
+            <HeroLine delay={0.2}>THE HUMANS</HeroLine>
+            <HeroLine delay={0.34}>
+              BEHIND THE{' '}
+              <span className="serif-italic font-normal normal-case tracking-normal text-iste-orange">
+                Hype.
+              </span>
+            </HeroLine>
+          </h1>
+          <p className="mt-5 max-w-2xl text-lg font-medium text-iste-body">
+            Five faculty mentors, three Core leads, six paired Domain Heads, and six Joints steering
+            TCET-ISTE.
+          </p>
 
           <div className="mt-10">
-            <HierarchyTree activeTier={tier} onSelectTier={selectTierAndScroll} />
+            <ChapterOrgDiagram activeTab={activeTab} onSelect={selectAndScroll} />
           </div>
         </div>
       </section>
 
-      {/* ─── ROSTER GRID ─── */}
+      {/* ─── DEDICATED SECTION SWITCHER (NO "ALL" TAB — ONLY FACULTY / CORE / HEADS / JOINTS) ─── */}
       <section
-        ref={gridRef}
+        ref={contentRef}
         className="border-t-2 border-iste-ink bg-iste-canvas px-5 py-16 md:px-8 md:py-24"
       >
         <div className="mx-auto max-w-7xl">
-          {/* Controls: Sliding Tabs + Instant Search */}
           <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap gap-1.5 rounded-full border-2 border-iste-ink bg-white p-1.5 shadow-hard-sm">
-              {teamTabs.map((tab) => {
-                const active = tier === tab.id;
+            <div className="flex flex-wrap gap-2 rounded-2xl border-2 border-iste-ink bg-white p-2 shadow-hard-sm">
+              {TEAM_SECTIONS.map((tab) => {
+                const active = activeTab === tab.id;
                 return (
                   <button
                     key={tab.id}
                     type="button"
                     {...tabBind}
-                    onClick={() => setTier(tab.id)}
-                    className="relative rounded-full px-4 py-1.5 font-mono text-xs font-bold"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`relative rounded-xl border-2 px-5 py-2.5 font-mono text-xs font-bold transition-colors ${
+                      active
+                        ? 'border-iste-ink text-iste-canvas'
+                        : 'border-iste-ink/20 bg-iste-canvas text-iste-ink hover:border-iste-ink'
+                    }`}
                   >
                     {active && (
                       <motion.span
-                        layoutId="teamTabPill"
+                        layoutId="teamSectionPill"
                         transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                        className="absolute inset-0 rounded-full bg-iste-ink"
+                        className="absolute inset-0 rounded-[10px] bg-iste-ink"
                       />
                     )}
-                    <span className={`relative z-10 ${active ? 'text-iste-canvas' : 'text-iste-ink'}`}>
-                      {tab.label}
+                    <span className="relative z-10">
+                      {tab.label} ({tab.count})
                     </span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="relative">
-                <Search
-                  size={15}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-iste-body"
-                />
-                <input
-                  type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search name, role, domain..."
-                  aria-label="Search committee members"
-                  className="w-60 rounded-full border-2 border-iste-ink bg-white py-2 pl-9 pr-8 text-xs font-bold text-iste-ink shadow-hard-sm focus:outline-none focus:ring-2 focus:ring-iste-indigo"
-                />
-                {query && (
-                  <button
-                    type="button"
-                    aria-label="Clear search"
-                    onClick={() => setQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-iste-ink"
-                  >
-                    <X size={14} />
-                  </button>
-                )}
-              </div>
-
-              <div className="inline-flex items-center gap-2 rounded-full border-2 border-iste-ink bg-iste-yellow px-4 py-2 font-mono text-xs font-bold text-iste-ink">
-                <Users size={14} /> {visibleMembers.length}
-              </div>
+            <div className="inline-flex items-center gap-2 rounded-full border-2 border-iste-ink bg-iste-yellow px-4 py-2 font-mono text-xs font-bold text-iste-ink shadow-hard-sm">
+              <Users size={14} /> TCET-ISTE {chapter.term}
             </div>
           </div>
 
-          {/* 3D Collectible Trading Cards */}
-          {visibleMembers.length === 0 ? (
-            <div className="rounded-[2rem] border-2 border-iste-ink bg-white p-12 text-center shadow-hard">
-              <p className="font-display text-2xl font-extrabold text-iste-ink">
-                No committee members match “{query}”.
-              </p>
-              <div className="mt-5">
-                <MagneticButton
-                  onClick={() => {
-                    setQuery('');
-                    setTier('all');
-                  }}
-                  variant="orange"
-                  size="sm"
-                >
-                  Reset Filters
-                </MagneticButton>
-              </div>
-            </div>
-          ) : (
-            <motion.div layout className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              <AnimatePresence mode="popLayout">
-                {visibleMembers.map((person) => {
-                  const serial = committee.findIndex((c) => c.id === person.id) + 1;
-                  const domainObj = person.domainId ? getDomainById(person.domainId) : null;
-                  return (
-                    <motion.div
-                      key={person.id}
-                      layout
-                      initial={{ opacity: 0, scale: 0.92 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.9 }}
-                      transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-                    >
-                      <TiltCard maxTilt={9} scale={1.03} cursor="explore" cursorLabel="TILT" className="h-full">
-                        <article className="flex h-full flex-col overflow-hidden rounded-[2rem] border-2 border-iste-ink bg-white shadow-hard">
-                          {/* Top color stripe */}
-                          <div
-                            className="flex items-center justify-between border-b-2 border-iste-ink px-4 py-2.5"
-                            style={{ background: person.accent }}
-                          >
-                            <span className="rounded-full border border-iste-ink bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-widest text-iste-ink">
-                              {TIER_LABELS[person.tier]}
-                            </span>
-                            <span className="flex items-center gap-1 font-mono text-[11px] font-extrabold text-iste-ink">
-                              #{String(serial).padStart(2, '0')}
-                              <SparkIcon size={12} color="#0B1248" />
-                            </span>
-                          </div>
-
-                          <div className="flex flex-1 flex-col p-5">
-                            <GeometricPortrait
-                              initials={person.initials}
-                              shape={person.shape}
-                              accent={person.accent}
-                            />
-
-                            <h2 className="mt-4 font-display text-xl font-extrabold leading-tight text-iste-ink">
-                              {person.name}
-                            </h2>
-                            <p className="mt-1 text-sm font-semibold text-iste-body">
-                              {person.role}
-                            </p>
-
-                            {domainObj && (
-                              <Link
-                                to="/domains"
-                                className="mt-3 inline-flex w-fit items-center gap-1 rounded-full border border-iste-ink px-3 py-0.5 font-mono text-[10px] font-bold text-iste-ink transition-transform hover:-translate-y-0.5"
-                                style={{ background: domainObj.tint }}
-                              >
-                                {domainObj.short} Domain <ArrowUpRight size={10} />
-                              </Link>
-                            )}
-
-                            {person.phone && (
-                              <div className="mt-auto flex items-center gap-2 pt-5">
-                                <a
-                                  href={`tel:${person.phone}`}
-                                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border-2 border-iste-ink bg-iste-canvas px-3 py-1.5 font-mono text-xs font-bold text-iste-ink hover:bg-iste-yellow"
-                                >
-                                  <Phone size={13} /> {person.phone}
-                                </a>
-                                <button
-                                  type="button"
-                                  aria-label={`Copy ${person.name}'s phone`}
-                                  onClick={() => handleCopy(person.id, person.phone)}
-                                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-iste-ink bg-white hover:bg-iste-mint"
-                                >
-                                  {copiedId === person.id ? (
-                                    <Check size={14} />
-                                  ) : (
-                                    <Copy size={14} />
-                                  )}
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </article>
-                      </TiltCard>
-                    </motion.div>
-                  );
-                })}
-              </AnimatePresence>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -14 }}
+              transition={{ duration: 0.25 }}
+            >
+              {activeTab === 'faculty' && <FacultySection />}
+              {activeTab === 'core' && <CoreSlidesSection />}
+              {activeTab === 'heads' && (
+                <HeadsPairedSection copiedId={copiedId} onCopy={handleCopy} />
+              )}
+              {activeTab === 'joints' && (
+                <JointsSection copiedId={copiedId} onCopy={handleCopy} />
+              )}
             </motion.div>
-          )}
+          </AnimatePresence>
 
           {/* Working Committee Banner */}
           <div className="mt-14 rounded-[2.25rem] border-2 border-iste-ink bg-iste-indigo p-7 text-white shadow-hard-lg dot-grid-light sm:p-10">

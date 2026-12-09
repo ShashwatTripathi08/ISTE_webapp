@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Globe, Instagram, Mail } from 'lucide-react';
 import { chapter, navLinks, palette } from '../../data/isteData';
 import { ArrowUpRight, SparkIcon } from '../graphics/BrandVectors';
 import MagneticButton from '../motion/MagneticButton';
@@ -8,7 +9,6 @@ import { useCursorBind } from '../../context/CursorContext';
 
 const LETTERS = ['T', 'C', 'E', 'T', '\u00A0', '×', '\u00A0', 'I', 'S', 'T', 'E'];
 
-/** How far a letter jumps based on its distance from the hovered key. */
 const lift = (index, active) => {
   if (active === null) return '0%';
   const d = Math.abs(index - active);
@@ -21,8 +21,16 @@ const lift = (index, active) => {
 function FooterLink({ to, children }) {
   const bind = useCursorBind('click');
   return (
-    <Link to={to} {...bind} className="group inline-flex items-center gap-2 font-display text-2xl font-bold tracking-tight">
-      <motion.span whileHover={{ x: 8 }} transition={{ type: 'spring', stiffness: 400, damping: 16 }} className="inline-flex items-center gap-2">
+    <Link
+      to={to}
+      {...bind}
+      className="group inline-flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-white"
+    >
+      <motion.span
+        whileHover={{ x: 8 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 16 }}
+        className="inline-flex items-center gap-2"
+      >
         {children}
         <ArrowUpRight size={18} className="opacity-0 transition-opacity group-hover:opacity-100" />
       </motion.span>
@@ -30,7 +38,7 @@ function FooterLink({ to, children }) {
   );
 }
 
-function ExternalChip({ href, children }) {
+function ExternalChip({ href, icon: Icon, children }) {
   const bind = useCursorBind('open');
   const external = /^https?:/i.test(href);
   return (
@@ -41,11 +49,12 @@ function ExternalChip({ href, children }) {
       {...bind}
       whileHover={{ x: -1, y: -1, boxShadow: '6px 6px 0px #0B1248' }}
       whileTap={{ x: 3, y: 3, boxShadow: '2px 2px 0px #0B1248' }}
-      style={{ boxShadow: '4px 4px 0px #0B1248' }}
-      className="inline-flex items-center gap-2 rounded-full border-2 border-iste-ink bg-white px-4 py-2 font-mono text-sm font-bold text-iste-ink"
+      style={{ boxShadow: '4px 4px 0px #0B1248', color: '#0B1248' }}
+      className="inline-flex items-center gap-2 rounded-full border-2 border-iste-ink bg-white px-4 py-2 font-mono text-xs font-bold text-iste-ink sm:text-sm"
     >
-      {children}
-      <ArrowUpRight size={16} />
+      {Icon && <Icon size={15} className="shrink-0 text-iste-orange" />}
+      <span>{children}</span>
+      <ArrowUpRight size={15} className="shrink-0" />
     </motion.a>
   );
 }
@@ -74,18 +83,25 @@ export default function Footer() {
     <footer className="relative overflow-hidden border-t-2 border-iste-ink bg-iste-indigo text-white dot-grid-light">
       <div className="mx-auto max-w-7xl px-5 pt-16 md:px-8 md:pt-24">
         <div className="grid gap-12 md:grid-cols-12">
-          {/* Pitch + contact */}
+          {/* Pitch + visible social/college links */}
           <div className="md:col-span-5">
             <p className="mb-4 flex items-center gap-2 font-mono text-xs font-bold tracking-[0.25em] text-iste-yellow">
               <SparkIcon size={14} color={palette.yellow} /> {chapter.short} · {chapter.term}
             </p>
-            <h2 className="display-md max-w-md">
+            <h2 className="display-md max-w-md text-white">
               Let’s build something <span className="serif-italic text-iste-yellow">loud.</span>
             </h2>
             <p className="mt-4 max-w-sm text-white/85">{chapter.tagline}</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <ExternalChip href={`mailto:${chapter.email}`}>{chapter.email}</ExternalChip>
-              <ExternalChip href={chapter.instagramUrl}>{chapter.instagram}</ExternalChip>
+              <ExternalChip href={chapter.instagramUrl} icon={Instagram}>
+                Instagram · {chapter.instagram}
+              </ExternalChip>
+              <ExternalChip href={`mailto:${chapter.email}`} icon={Mail}>
+                {chapter.email}
+              </ExternalChip>
+              <ExternalChip href="https://www.tcetmumbai.in/" icon={Globe}>
+                TCET Website
+              </ExternalChip>
             </div>
           </div>
 

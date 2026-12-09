@@ -34,7 +34,7 @@ function HeroLine({ children, delay = 0 }) {
   );
 }
 
-/* ═════════════ 1 · INTERACTIVE DOMAIN MATCHER QUIZ + TOP-3 BAR CHART ═════════════ */
+/* ═════════════ 1 · INTERACTIVE DOMAIN MATCHER QUIZ ═════════════ */
 function DomainMatcher({ onJumpToDomain }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({});
@@ -143,7 +143,6 @@ function DomainMatcher({ onJumpToDomain }) {
               </div>
             </div>
 
-            {/* Top-3 Compatibility Infographic */}
             <div className="rounded-2xl border-2 border-iste-ink bg-white p-4 shadow-hard-sm lg:col-span-5">
               <p className="font-mono text-[10px] font-bold tracking-[0.2em] text-iste-indigo">
                 YOUR TOP 3 FIT SCORES
@@ -226,8 +225,8 @@ function DomainMatcher({ onJumpToDomain }) {
   );
 }
 
-/* ═════════════ 2 · FLOW PARTY FUNKY KINETIC MARQUEE ACCORDION ═════════════ */
-function DomainAccordionBand({ domain, index, isOpen, onToggle, sectionRef }) {
+/* ═════════════ 2 · SPACED FLOATING KINETIC DOMAIN CARD ═════════════ */
+function DomainAccordionCard({ domain, index, isOpen, onToggle, sectionRef }) {
   const [hovered, setHovered] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState('');
   const bandBind = useCursorBind('click', isOpen ? 'CLOSE −' : 'EXPAND +');
@@ -245,13 +244,13 @@ function DomainAccordionBand({ domain, index, isOpen, onToggle, sectionRef }) {
   return (
     <div
       ref={sectionRef}
-      className="border-t-2 border-iste-ink transition-colors duration-200"
+      className="overflow-hidden rounded-[2rem] border-2 border-iste-ink shadow-hard transition-colors duration-200"
       style={{
         backgroundColor: activeBg ? domain.accent : palette.white,
         color: activeBg ? domain.onAccent : palette.ink,
       }}
     >
-      {/* Clickable Header Band */}
+      {/* Clickable Header */}
       <button
         type="button"
         {...bandBind}
@@ -265,16 +264,16 @@ function DomainAccordionBand({ domain, index, isOpen, onToggle, sectionRef }) {
           setHovered(false);
         }}
         onClick={onToggle}
-        className="relative w-full overflow-hidden px-5 py-7 text-left md:px-8 md:py-11"
+        className="relative w-full overflow-hidden px-6 py-7 text-left sm:px-9 sm:py-9"
       >
-        {/* Signature Flow-Party Hover Repeating Kinetic Marquee */}
+        {/* Signature Flow-Party Hover Marquee */}
         <AnimatePresence>
           {hovered && !isOpen && (
             <motion.div
               aria-hidden="true"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 0.2, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 0.18, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2 }}
               className="pointer-events-none absolute inset-0 flex items-center overflow-hidden"
             >
@@ -297,16 +296,28 @@ function DomainAccordionBand({ domain, index, isOpen, onToggle, sectionRef }) {
           )}
         </AnimatePresence>
 
-        <div className="relative z-10 mx-auto flex max-w-7xl items-center justify-between gap-4">
-          <div className="flex items-baseline gap-4 sm:gap-8">
-            <span className="font-mono text-sm font-bold opacity-75 sm:text-base">
+        <div className="relative z-10 flex items-center justify-between gap-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-7">
+            <span
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 border-iste-ink font-mono text-base font-extrabold text-iste-ink shadow-hard-sm"
+              style={{ background: activeBg ? '#FFFFFF' : domain.accent }}
+            >
               0{index + 1}
             </span>
+
             <div>
-              <h2 className="display-lg">{domain.name}</h2>
-              <p className="mt-1 font-mono text-xs font-bold opacity-85">
-                {domain.contacts.map((c) => c.name).join(' · ')}
-              </p>
+              <h2 className="display-md sm:display-lg">{domain.name}</h2>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                {domain.contacts.map((c) => (
+                  <span
+                    key={c.phone}
+                    className="inline-flex items-center gap-1.5 rounded-full border-2 border-iste-ink bg-white px-3 py-1 font-mono text-[11px] font-bold text-iste-ink"
+                  >
+                    {c.name}
+                    <span className="opacity-60">· {c.role.includes('Joint') ? 'Joint' : 'Head'}</span>
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -330,22 +341,17 @@ function DomainAccordionBand({ domain, index, isOpen, onToggle, sectionRef }) {
             transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
-            <div className="mx-auto max-w-7xl px-5 pb-10 pt-2 md:px-8 md:pb-14">
-              <div className="grid gap-6 rounded-[2rem] border-2 border-iste-ink bg-iste-canvas p-6 text-iste-ink shadow-hard lg:grid-cols-12 lg:p-8">
+            <div className="px-5 pb-7 pt-1 sm:px-9 sm:pb-9">
+              <div className="grid gap-6 rounded-[1.75rem] border-2 border-iste-ink bg-iste-canvas p-6 text-iste-ink shadow-hard-sm lg:grid-cols-12 lg:p-8">
                 {/* About & Leads */}
                 <div className="flex flex-col justify-between lg:col-span-5">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className="inline-flex items-center gap-1.5 rounded-full border-2 border-iste-ink px-3 py-1 font-mono text-xs font-bold"
-                        style={{ background: domain.accent, color: domain.onAccent }}
-                      >
-                        <SparkIcon size={12} color="currentColor" /> DOMAIN BRIEF
-                      </span>
-                      <span className="rounded-full border border-iste-ink/30 bg-white px-2.5 py-1 font-mono text-[10px] font-bold text-iste-body">
-                        {domain.weight}% CHAPTER SHARE
-                      </span>
-                    </div>
+                    <span
+                      className="inline-flex items-center gap-1.5 rounded-full border-2 border-iste-ink px-3 py-1 font-mono text-xs font-bold"
+                      style={{ background: domain.accent, color: domain.onAccent }}
+                    >
+                      <SparkIcon size={12} color="currentColor" /> DOMAIN BRIEF
+                    </span>
                     <p className="mt-4 text-base font-medium leading-relaxed text-iste-body">
                       {domain.about}
                     </p>
@@ -355,7 +361,7 @@ function DomainAccordionBand({ domain, index, isOpen, onToggle, sectionRef }) {
                     <p className="font-mono text-[11px] font-bold tracking-[0.2em] text-iste-body">
                       DIRECT CONTACTS (2026–27)
                     </p>
-                    <div className="mt-3 flex flex-col gap-2.5">
+                    <div className="mt-3 flex flex-col gap-3">
                       {domain.contacts.map((c) => (
                         <div
                           key={c.phone}
@@ -458,7 +464,7 @@ export default function DomainsPage() {
     window.setTimeout(() => {
       const el = rowRefs.current[id];
       if (el) {
-        const y = el.getBoundingClientRect().top + window.scrollY - 96;
+        const y = el.getBoundingClientRect().top + window.scrollY - 110;
         if (window.__lenis) window.__lenis.scrollTo(y, { duration: 1 });
         else window.scrollTo({ top: y, behavior: 'smooth' });
       }
@@ -470,7 +476,7 @@ export default function DomainsPage() {
       {/* ─── HERO ─── */}
       <section
         ref={stageRef}
-        className="relative isolate overflow-hidden bg-iste-lavender px-5 pb-16 pt-32 dot-grid md:px-8 md:pt-40"
+        className="relative isolate overflow-hidden bg-iste-lavender px-6 pb-16 pt-32 dot-grid sm:px-10 md:pt-40"
       >
         <DraggableSticker
           constraintsRef={stageRef}
@@ -519,31 +525,52 @@ export default function DomainsPage() {
         </div>
       </section>
 
-      {/* ─── KINETIC ACCORDION BANDS ─── */}
-      <section aria-label="All seven TCET-ISTE domains" className="border-b-2 border-iste-ink">
-        {domains.map((dom, idx) => (
-          <DomainAccordionBand
-            key={dom.id}
-            domain={dom}
-            index={idx}
-            isOpen={openId === dom.id}
-            onToggle={() => setOpenId((prev) => (prev === dom.id ? '' : dom.id))}
-            sectionRef={(el) => {
-              rowRefs.current[dom.id] = el;
-            }}
-          />
-        ))}
+      {/* ─── GENEROUSLY SPACED 7 DOMAIN CARDS ─── */}
+      <section
+        aria-label="All seven TCET-ISTE domains"
+        className="border-y-2 border-iste-ink bg-iste-canvas px-6 py-16 dot-grid sm:px-10 md:py-24"
+      >
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs font-bold tracking-[0.22em] text-iste-orange">
+                TAP ANY DOMAIN TO EXPAND
+              </p>
+              <h2 className="display-md mt-1 text-iste-ink">
+                Domain Blueprints &amp; Leads
+              </h2>
+            </div>
+            <span className="rounded-full border-2 border-iste-ink bg-white px-4 py-1.5 font-mono text-xs font-bold text-iste-ink shadow-hard-sm">
+              7 Active Domains · 2026–27
+            </span>
+          </div>
+
+          <div className="space-y-6 md:space-y-7">
+            {domains.map((dom, idx) => (
+              <DomainAccordionCard
+                key={dom.id}
+                domain={dom}
+                index={idx}
+                isOpen={openId === dom.id}
+                onToggle={() => setOpenId((prev) => (prev === dom.id ? '' : dom.id))}
+                sectionRef={(el) => {
+                  rowRefs.current[dom.id] = el;
+                }}
+              />
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* ─── BOTTOM CTA ─── */}
-      <section className="bg-iste-canvas px-5 py-16 md:px-8">
+      <section className="bg-iste-lavender px-6 py-16 sm:px-10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6">
           <div>
-            <p className="font-mono text-xs font-bold tracking-[0.2em] text-iste-orange">
+            <p className="font-mono text-xs font-bold tracking-[0.2em] text-iste-indigo">
               MEET THE LEADS
             </p>
             <h2 className="display-md mt-1 text-iste-ink">
-              See the full 2026–27 Faculty, Core, Heads &amp; Joints roster.
+              See the Faculty, Core Slides, Heads &amp; Joints.
             </h2>
           </div>
           <MagneticButton to="/team" variant="indigo" size="lg">
