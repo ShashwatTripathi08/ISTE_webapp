@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Copy,
   GraduationCap,
+  Layers,
   Phone,
   Sparkles,
   Users,
@@ -14,6 +15,7 @@ import {
 import {
   chapter,
   core,
+  domains,
   faculty,
   getDomainById,
   heads,
@@ -38,50 +40,47 @@ const TEAM_SECTIONS = [
 
 const CORE_SLIDE_STYLES = [
   {
-    bg: '#5546FF',
+    bg: '#0B1248',
     fg: '#FFFFFF',
-    badgeBg: '#FFE135',
+    badgeBg: '#F5A623',
     badgeFg: '#0B1248',
     focus: 'Chapter Vision, Strategy & Institutional Leadership',
-    motto: 'Steering TCET-ISTE into a new era of flagship events, student portals, and hands-on engineering culture.',
+    motto: 'Steering TCET-ISTE into a high-craft era of flagship conferences, digital portals, and engineering leadership.',
+  },
+  {
+    bg: '#2E4BFF',
+    fg: '#FFFFFF',
+    badgeBg: '#FFFDF8',
+    badgeFg: '#0B1248',
+    focus: 'Cross-Domain Execution & Member Experience',
+    motto: 'Uniting all seven domains so every festival, research conference, and technical sprint runs seamlessly from brief to stage.',
   },
   {
     bg: '#F26522',
     fg: '#0B1248',
-    badgeBg: '#FFFFFF',
-    badgeFg: '#0B1248',
-    focus: 'Cross-Domain Execution & Member Experience',
-    motto: 'Uniting all seven domains so every flagship festival, conference, and workshop runs seamlessly from idea to stage.',
-  },
-  {
-    bg: '#00D68F',
-    fg: '#0B1248',
     badgeBg: '#0B1248',
-    badgeFg: '#FDFBF7',
+    badgeFg: '#FFFDF8',
     focus: 'Operations, Official Records & Chapter Coordination',
-    motto: 'Keeping schedules tight, communications crystal clear, and official documentation on point across 2026–27.',
+    motto: 'Keeping timelines disciplined, communication crisp, and official records structured across the 2026–27 term.',
   },
 ];
 
-/* Paired leadership clusters: each Head matched directly with their Domain Joint */
 const HEAD_JOINT_PAIRS = [
   {
     id: 'sponsorship-pr',
     title: 'Sponsorship & PR',
-    accent: '#5546FF',
-    tint: '#ECE9FF',
+    accent: '#2E4BFF',
+    tint: '#E8EEFF',
     onAccent: '#FFFFFF',
-    domainId: 'pr',
     head: heads.find((h) => h.id === 'anushka-verma'),
     joint: joints.find((j) => j.id === 'tanishq-dahiphale'),
   },
   {
     id: 'technical',
     title: 'Technical Domain',
-    accent: '#00B4D8',
-    tint: '#E0F7FF',
-    onAccent: '#0B1248',
-    domainId: 'technical',
+    accent: '#0284C7',
+    tint: '#E4F5FC',
+    onAccent: '#FFFFFF',
     head: heads.find((h) => h.id === 'rachita-parab'),
     joint: joints.find((j) => j.id === 'pranjal-baing'),
   },
@@ -89,39 +88,35 @@ const HEAD_JOINT_PAIRS = [
     id: 'creative-web',
     title: 'Webmaster & Creative',
     accent: '#F26522',
-    tint: '#FFF0E5',
+    tint: '#FFF0E4',
     onAccent: '#0B1248',
-    domainId: 'creative',
     head: heads.find((h) => h.id === 'raed-tanwar'),
     joint: joints.find((j) => j.id === 'manya-kasat'),
   },
   {
     id: 'inhouse-events',
     title: 'Event Manager · Inhouse',
-    accent: '#FFE135',
-    tint: '#FFF6C2',
+    accent: '#F5A623',
+    tint: '#FDF4DE',
     onAccent: '#0B1248',
-    domainId: 'inhouse',
     head: heads.find((h) => h.id === 'krishna-agrawal'),
     joint: joints.find((j) => j.id === 'dishant-jadav'),
   },
   {
     id: 'publication',
     title: 'Publication Domain',
-    accent: '#FF6B9D',
-    tint: '#FFE4EE',
-    onAccent: '#0B1248',
-    domainId: 'publication',
+    accent: '#E04365',
+    tint: '#FDEBF0',
+    onAccent: '#FFFFFF',
     head: heads.find((h) => h.id === 'shreya-dafal'),
     joint: joints.find((j) => j.id === 'nishant-kumar'),
   },
   {
     id: 'treasurer-hospitality',
     title: 'Treasurer & Hospitality',
-    accent: '#FFB703',
-    tint: '#FFF1CC',
+    accent: '#0FA981',
+    tint: '#E3F6F0',
     onAccent: '#0B1248',
-    domainId: 'hospitality',
     head: heads.find((h) => h.id === 'satyam-choudhary'),
     joint: null,
   },
@@ -141,9 +136,9 @@ function HeroLine({ children, delay = 0 }) {
     <span className="block overflow-hidden pb-[0.08em]">
       <motion.span
         className="block"
-        initial={{ y: '112%' }}
+        initial={{ y: '110%' }}
         animate={{ y: '0%' }}
-        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1], delay }}
+        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay }}
       >
         {children}
       </motion.span>
@@ -151,14 +146,13 @@ function HeroLine({ children, delay = 0 }) {
   );
 }
 
-/* Reusable Phone + Copy Pill */
 function PhoneActions({ phone, name, copiedId, onCopy }) {
   if (!phone) return null;
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2">
       <a
         href={`tel:${phone}`}
-        className="inline-flex items-center gap-1.5 rounded-full border-2 border-iste-ink bg-iste-yellow px-3.5 py-1 font-mono text-xs font-bold text-iste-ink hover:bg-iste-orange"
+        className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-iste-ink bg-iste-yellow px-3.5 py-1 font-mono text-xs font-bold text-iste-ink hover:bg-iste-orange"
       >
         <Phone size={12} /> {phone}
       </a>
@@ -166,7 +160,7 @@ function PhoneActions({ phone, name, copiedId, onCopy }) {
         type="button"
         aria-label={`Copy ${name}'s phone`}
         onClick={() => onCopy(phone)}
-        className="inline-flex items-center gap-1 rounded-full border-2 border-iste-ink bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-iste-ink hover:bg-iste-mint"
+        className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-iste-ink bg-iste-paper px-2.5 py-1 font-mono text-[11px] font-bold text-iste-ink hover:bg-iste-mint"
       >
         {copiedId === phone ? <Check size={12} /> : <Copy size={12} />}
         {copiedId === phone ? 'Copied' : 'Copy'}
@@ -175,116 +169,149 @@ function PhoneActions({ phone, name, copiedId, onCopy }) {
   );
 }
 
-/* ═════════════ 1 · CLEAN TOP-DOWN CHAPTER ARCHITECTURE PYRAMID ═════════════ */
-function ChapterOrgDiagram({ activeTab, onSelect }) {
-  const bind = useCursorBind('click');
+/* ═════════════ 1 · EXECUTIVE GOVERNANCE MATRIX (REPLACES OLD TREE) ═════════════ */
+function GovernanceMatrix({ activeTab, onSelect }) {
+  const bind = useCursorBind('click', 'JUMP ↓');
 
-  const boxClass = (id) =>
-    `flex flex-col items-center justify-center rounded-2xl border-2 border-iste-ink px-5 py-3.5 text-center shadow-hard-sm transition-all ${
-      activeTab === id
-        ? 'bg-iste-ink text-iste-canvas -translate-y-0.5'
-        : 'bg-iste-canvas text-iste-ink hover:bg-iste-yellow'
-    }`;
+  const tiers = [
+    {
+      id: 'faculty',
+      code: 'L1',
+      title: 'Faculty Advisory',
+      count: '05',
+      desc: 'Branch Counsellor, Advisor & Faculty Incharges guiding academic governance.',
+      accent: palette.indigo,
+      fg: '#FFFFFF',
+    },
+    {
+      id: 'core',
+      code: 'L2',
+      title: 'Executive Core',
+      count: '03',
+      desc: 'Chairperson, Vice Chairperson & Secretary steering strategy and direction.',
+      accent: palette.orange,
+      fg: '#0B1248',
+    },
+    {
+      id: 'heads',
+      code: 'L3',
+      title: 'Domain Heads',
+      count: '06',
+      desc: 'Domain leads owning technical, creative, PR, sponsorship, publication & ops.',
+      accent: palette.yellow,
+      fg: '#0B1248',
+    },
+    {
+      id: 'joints',
+      code: 'L4',
+      title: 'Joint Leadership',
+      count: '06',
+      desc: 'Co-leads paired directly with Heads and Core to drive execution velocity.',
+      accent: palette.mint,
+      fg: '#0B1248',
+    },
+  ];
 
   return (
-    <div className="rounded-[2.25rem] border-2 border-iste-ink bg-white p-6 shadow-hard-lg sm:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-iste-ink/10 pb-4">
-        <p className="font-mono text-xs font-bold tracking-[0.22em] text-iste-indigo">
-          CHAPTER ARCHITECTURE · TAP ANY LEVEL TO JUMP
-        </p>
-        <span className="rounded-full border-2 border-iste-ink bg-iste-yellow px-3 py-0.5 font-mono text-[11px] font-bold text-iste-ink">
-          2026–27 STRUCTURE
+    <div className="overflow-hidden rounded-[2rem] border-[1.5px] border-iste-ink bg-iste-paper shadow-hard-lg">
+      {/* Top Blueprint Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b-[1.5px] border-iste-ink bg-iste-ink px-6 py-4 text-white">
+        <div className="flex items-center gap-2.5">
+          <Layers size={16} className="text-iste-yellow" />
+          <span className="font-mono text-xs font-bold tracking-[0.2em]">
+            CHAPTER GOVERNANCE ARCHITECTURE · {chapter.term}
+          </span>
+        </div>
+        <span className="rounded-full border border-white/25 bg-white/10 px-3 py-0.5 font-mono text-[10px] font-bold text-iste-yellow">
+          SELECT ANY TIER TO INSPECT
         </span>
       </div>
 
-      <div className="mx-auto mt-6 flex max-w-3xl flex-col items-center">
-        {/* Level 1: Faculty */}
-        <motion.button
-          type="button"
-          {...bind}
-          whileTap={{ scale: 0.97 }}
-          onClick={() => onSelect('faculty')}
-          className={`w-full max-w-xs ${boxClass('faculty')}`}
-        >
-          <span className="font-mono text-[10px] font-bold tracking-widest opacity-75">
-            MENTORSHIP TIER
-          </span>
-          <span className="mt-0.5 font-display text-lg font-extrabold">
-            Faculty Incharge (5)
-          </span>
-        </motion.button>
+      {/* 4 Interactive Governance Columns */}
+      <div className="grid divide-y-[1.5px] divide-iste-ink md:grid-cols-4 md:divide-x-[1.5px] md:divide-y-0">
+        {tiers.map((t) => {
+          const selected = activeTab === t.id;
+          return (
+            <motion.button
+              key={t.id}
+              type="button"
+              {...bind}
+              whileTap={{ scale: 0.985 }}
+              onClick={() => onSelect(t.id)}
+              className={`group flex flex-col justify-between p-6 text-left transition-colors ${
+                selected ? 'bg-iste-lavender' : 'bg-iste-paper hover:bg-iste-canvas'
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span
+                    className="rounded-lg border-[1.5px] border-iste-ink px-2.5 py-0.5 font-mono text-[11px] font-extrabold shadow-hard-sm"
+                    style={{ background: t.accent, color: t.fg }}
+                  >
+                    {t.code}
+                  </span>
+                  <span className="font-display text-3xl font-extrabold leading-none text-iste-ink">
+                    {t.count}
+                  </span>
+                </div>
+                <h2 className="mt-5 font-display text-xl font-extrabold text-iste-ink">
+                  {t.title}
+                </h2>
+                <p className="mt-2 text-xs font-medium leading-relaxed text-iste-body">
+                  {t.desc}
+                </p>
+              </div>
 
-        {/* Connector */}
-        <div className="h-6 w-0.5 bg-iste-ink" aria-hidden="true" />
+              <div className="mt-5 flex items-center justify-between border-t border-iste-ink/15 pt-3 font-mono text-[10px] font-bold text-iste-indigo">
+                <span>{selected ? 'ACTIVE VIEW' : 'OPEN ROSTER'}</span>
+                <ArrowUpRight size={13} className="transition-transform group-hover:translate-x-0.5" />
+              </div>
+            </motion.button>
+          );
+        })}
+      </div>
 
-        {/* Level 2: Core */}
-        <motion.button
-          type="button"
-          {...bind}
-          whileTap={{ scale: 0.97 }}
-          onClick={() => onSelect('core')}
-          className={`w-full max-w-sm ${boxClass('core')}`}
-        >
-          <span className="font-mono text-[10px] font-bold tracking-widest opacity-75">
-            EXECUTIVE BOARD
-          </span>
-          <span className="mt-0.5 font-display text-lg font-extrabold">
-            ISTE Core — Chair, Vice Chair &amp; Secretary (3)
-          </span>
-        </motion.button>
-
-        {/* Branching Connector */}
-        <div className="relative h-7 w-full max-w-md" aria-hidden="true">
-          <div className="absolute left-1/2 top-0 h-3.5 w-0.5 -translate-x-1/2 bg-iste-ink" />
-          <div className="absolute left-1/4 right-1/4 top-3.5 h-0.5 bg-iste-ink" />
-          <div className="absolute left-1/4 top-3.5 h-3.5 w-0.5 bg-iste-ink" />
-          <div className="absolute right-1/4 top-3.5 h-3.5 w-0.5 bg-iste-ink" />
+      {/* Foundation Layer: 150+ Working Committee Builders across 7 Domains */}
+      <div className="border-t-[1.5px] border-iste-ink bg-iste-canvas px-6 py-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="rounded-lg border-[1.5px] border-iste-ink bg-iste-orange px-2.5 py-1 font-mono text-xs font-extrabold text-iste-ink shadow-hard-sm">
+              L5 · BASE
+            </span>
+            <div>
+              <p className="font-display text-lg font-extrabold text-iste-ink">
+                150+ Working Committee Builders
+              </p>
+              <p className="font-mono text-[11px] font-bold text-iste-body">
+                Active student contributors powering all 7 specialized TCET-ISTE domains
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/domains"
+            className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-iste-ink bg-iste-paper px-3.5 py-1.5 font-mono text-xs font-bold text-iste-ink shadow-hard-sm hover:bg-iste-yellow"
+          >
+            See 7 Domains <ArrowUpRight size={13} />
+          </Link>
         </div>
 
-        {/* Level 3: Heads + Joints side-by-side */}
-        <div className="grid w-full max-w-xl grid-cols-2 gap-4">
-          <motion.button
-            type="button"
-            {...bind}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => onSelect('heads')}
-            className={boxClass('heads')}
-          >
-            <span className="font-mono text-[10px] font-bold tracking-widest opacity-75">
-              DOMAIN LEADERSHIP
-            </span>
-            <span className="mt-0.5 font-display text-lg font-extrabold">
-              Domain Heads (6)
-            </span>
-          </motion.button>
-
-          <motion.button
-            type="button"
-            {...bind}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => onSelect('joints')}
-            className={boxClass('joints')}
-          >
-            <span className="font-mono text-[10px] font-bold tracking-widest opacity-75">
-              CO-LEADERSHIP
-            </span>
-            <span className="mt-0.5 font-display text-lg font-extrabold">
-              Joints (6)
-            </span>
-          </motion.button>
-        </div>
-
-        {/* Connector to Working Committee */}
-        <div className="h-5 w-0.5 bg-iste-ink" aria-hidden="true" />
-        <div className="rounded-full border-2 border-iste-ink bg-iste-mint px-5 py-1.5 font-mono text-xs font-extrabold text-iste-ink shadow-hard-sm">
-          + 20+ Working Committee Builders Across 7 Domains
+        {/* Visual 7-Domain Color Distribution Bar */}
+        <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full border-[1.5px] border-iste-ink">
+          {domains.map((d) => (
+            <div
+              key={d.id}
+              title={`${d.name}`}
+              style={{ width: `${d.weight}%`, background: d.accent }}
+              className="h-full border-r border-iste-ink/30 last:border-r-0"
+            />
+          ))}
         </div>
       </div>
     </div>
   );
 }
 
-/* ═════════════ 2 · FACULTY SECTION (FEATURED + MENTOR GRID) ═════════════ */
+/* ═════════════ 2 · FACULTY SECTION ═════════════ */
 function FacultySection() {
   const counsellor = faculty[0];
   const advisor = faculty[1];
@@ -292,14 +319,13 @@ function FacultySection() {
 
   return (
     <div className="space-y-6">
-      {/* Top 2 Lead Mentors */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="flex flex-col justify-between rounded-[2rem] border-2 border-iste-ink bg-iste-indigo p-7 text-white shadow-hard-lg dot-grid-light">
+        <div className="flex flex-col justify-between rounded-[2rem] border-[1.5px] border-iste-ink bg-iste-ink p-7 text-white shadow-hard-lg dot-grid-light">
           <div className="flex items-start justify-between gap-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-iste-ink bg-iste-yellow px-3.5 py-1 font-mono text-xs font-extrabold text-iste-ink">
+            <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-iste-ink bg-iste-yellow px-3.5 py-1 font-mono text-xs font-extrabold text-iste-ink">
               <GraduationCap size={14} /> BRANCH COUNSELLOR
             </span>
-            <span className="grid h-16 w-16 place-items-center rounded-2xl border-2 border-iste-ink bg-white font-display text-2xl font-extrabold text-iste-ink shadow-hard-sm">
+            <span className="grid h-16 w-16 place-items-center rounded-2xl border-[1.5px] border-iste-ink bg-iste-paper font-display text-2xl font-extrabold text-iste-ink shadow-hard-sm">
               {initialsOf(counsellor.name)}
             </span>
           </div>
@@ -311,12 +337,12 @@ function FacultySection() {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-[2rem] border-2 border-iste-ink bg-iste-yellow p-7 text-iste-ink shadow-hard-lg">
+        <div className="flex flex-col justify-between rounded-[2rem] border-[1.5px] border-iste-ink bg-iste-butter p-7 text-iste-ink shadow-hard-lg">
           <div className="flex items-start justify-between gap-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-iste-ink bg-white px-3.5 py-1 font-mono text-xs font-extrabold text-iste-ink">
+            <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-iste-ink bg-iste-paper px-3.5 py-1 font-mono text-xs font-extrabold text-iste-ink">
               <GraduationCap size={14} /> FACULTY ADVISOR
             </span>
-            <span className="grid h-16 w-16 place-items-center rounded-2xl border-2 border-iste-ink bg-iste-ink font-display text-2xl font-extrabold text-iste-yellow shadow-hard-sm">
+            <span className="grid h-16 w-16 place-items-center rounded-2xl border-[1.5px] border-iste-ink bg-iste-indigo font-display text-2xl font-extrabold text-white shadow-hard-sm">
               {initialsOf(advisor.name)}
             </span>
           </div>
@@ -329,17 +355,17 @@ function FacultySection() {
         </div>
       </div>
 
-      {/* 3 Faculty Incharges */}
       <div className="grid gap-5 md:grid-cols-3">
         {incharges.map((f, i) => (
           <div
             key={f.id}
-            className="flex items-center gap-4 rounded-[1.75rem] border-2 border-iste-ink bg-white p-5 shadow-hard"
+            className="flex items-center gap-4 rounded-[1.5rem] border-[1.5px] border-iste-ink bg-iste-paper p-5 shadow-hard"
           >
             <div
-              className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-2 border-iste-ink font-display text-xl font-extrabold text-iste-ink shadow-hard-sm"
+              className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-[1.5px] border-iste-ink font-display text-xl font-extrabold text-iste-ink shadow-hard-sm"
               style={{
-                background: i === 0 ? palette.mint : i === 1 ? palette.pink : palette.cyan,
+                background: i === 0 ? palette.mint : i === 1 ? palette.orange : palette.cyan,
+                color: i === 2 ? '#FFFFFF' : palette.ink,
               }}
             >
               {initialsOf(f.name)}
@@ -359,18 +385,18 @@ function FacultySection() {
   );
 }
 
-/* ═════════════ 3 · ISTE CORE INTERACTIVE SLIDESHOW (1 CORE MEMBER PER SLIDE) ═════════════ */
+/* ═════════════ 3 · SWIPEABLE ISTE CORE SLIDESHOW (1 PER SLIDE) ═════════════ */
 function CoreSlidesSection() {
   const [slide, setSlide] = useState(0);
   const member = core[slide];
   const style = CORE_SLIDE_STYLES[slide % CORE_SLIDE_STYLES.length];
+  const dragBind = useCursorBind('drag');
 
   const prev = () => setSlide((s) => (s - 1 + core.length) % core.length);
   const next = () => setSlide((s) => (s + 1) % core.length);
 
   return (
-    <div className="space-y-6">
-      {/* Slide Indicator & Arrows */}
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-2">
           {core.map((c, idx) => {
@@ -380,10 +406,10 @@ function CoreSlidesSection() {
                 key={c.id}
                 type="button"
                 onClick={() => setSlide(idx)}
-                className={`rounded-full border-2 border-iste-ink px-4 py-2 font-mono text-xs font-bold transition-all ${
+                className={`rounded-full border-[1.5px] border-iste-ink px-4 py-2 font-mono text-xs font-bold transition-all ${
                   active
-                    ? 'bg-iste-ink text-iste-canvas shadow-hard-sm'
-                    : 'bg-white text-iste-ink hover:bg-iste-yellow'
+                    ? 'bg-iste-ink text-iste-paper shadow-hard-sm'
+                    : 'bg-iste-paper text-iste-ink hover:bg-iste-yellow'
                 }`}
               >
                 0{idx + 1}. {c.role}
@@ -394,31 +420,38 @@ function CoreSlidesSection() {
 
         <div className="flex items-center gap-2">
           <MagneticButton onClick={prev} variant="white" size="sm" aria-label="Previous core member">
-            <ChevronLeft size={18} strokeWidth={3} />
+            <ChevronLeft size={18} strokeWidth={2.8} />
           </MagneticButton>
           <span className="px-2 font-mono text-xs font-extrabold text-iste-ink">
             0{slide + 1} / 0{core.length}
           </span>
           <MagneticButton onClick={next} variant="white" size="sm" aria-label="Next core member">
-            <ChevronRight size={18} strokeWidth={3} />
+            <ChevronRight size={18} strokeWidth={2.8} />
           </MagneticButton>
         </div>
       </div>
 
-      {/* Full-Width Spotlight Slide */}
       <AnimatePresence mode="wait">
         <motion.div
           key={member.id}
-          initial={{ opacity: 0, x: 40, scale: 0.98 }}
+          {...dragBind}
+          drag="x"
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.18}
+          onDragEnd={(_, info) => {
+            if (info.offset.x < -55) next();
+            else if (info.offset.x > 55) prev();
+          }}
+          initial={{ opacity: 0, x: 36, scale: 0.985 }}
           animate={{ opacity: 1, x: 0, scale: 1 }}
-          exit={{ opacity: 0, x: -40, scale: 0.98 }}
+          exit={{ opacity: 0, x: -36, scale: 0.985 }}
           transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-          className="relative overflow-hidden rounded-[2.5rem] border-2 border-iste-ink p-8 shadow-hard-lg sm:p-12"
+          className="relative cursor-grab overflow-hidden rounded-[2.25rem] border-[1.5px] border-iste-ink p-8 shadow-hard-lg active:cursor-grabbing sm:p-12"
           style={{ background: style.bg, color: style.fg }}
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-12 right-4 font-display text-[13rem] font-extrabold leading-none opacity-15"
+            className="pointer-events-none absolute -bottom-12 right-4 font-display text-[13rem] font-extrabold leading-none opacity-12"
           >
             0{slide + 1}
           </span>
@@ -426,28 +459,27 @@ function CoreSlidesSection() {
           <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-8">
               <span
-                className="inline-flex items-center gap-2 rounded-full border-2 border-iste-ink px-4 py-1.5 font-mono text-xs font-extrabold shadow-hard-sm"
+                className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-iste-ink px-4 py-1.5 font-mono text-xs font-extrabold shadow-hard-sm"
                 style={{ background: style.badgeBg, color: style.badgeFg }}
               >
-                <Sparkles size={14} /> ISTE CORE {chapter.term} · SLIDE 0{slide + 1}
+                <Sparkles size={13} /> ISTE CORE {chapter.term} · SLIDE 0{slide + 1}
               </span>
 
               <h2 className="display-xl mt-6">{member.name}</h2>
               <p className="mt-3 font-serif text-3xl italic opacity-95 sm:text-4xl">
                 {member.role}
               </p>
-
-              <p className="mt-6 max-w-xl text-base font-semibold leading-relaxed opacity-90">
+              <p className="mt-5 max-w-xl text-base font-medium leading-relaxed opacity-90">
                 {style.motto}
               </p>
 
-              <div className="mt-6 inline-block rounded-2xl border-2 border-iste-ink bg-white/95 px-4 py-2.5 font-mono text-xs font-bold text-iste-ink shadow-hard-sm">
-                Focus: {style.focus}
+              <div className="mt-6 inline-block rounded-2xl border-[1.5px] border-iste-ink bg-iste-paper px-4 py-2.5 font-mono text-xs font-bold text-iste-ink shadow-hard-sm">
+                Portfolio: {style.focus}
               </div>
             </div>
 
             <div className="flex justify-start lg:col-span-4 lg:justify-end">
-              <div className="grid h-44 w-44 place-items-center rounded-[2rem] border-2 border-iste-ink bg-iste-canvas font-display text-6xl font-extrabold text-iste-ink shadow-hard-lg sm:h-56 sm:w-56 sm:text-7xl">
+              <div className="grid h-44 w-44 place-items-center rounded-[2rem] border-[1.5px] border-iste-ink bg-iste-paper font-display text-6xl font-extrabold text-iste-ink shadow-hard-lg sm:h-52 sm:w-52 sm:text-7xl">
                 {initialsOf(member.name)}
               </div>
             </div>
@@ -458,52 +490,49 @@ function CoreSlidesSection() {
   );
 }
 
-/* ═════════════ 4 · HEADS SECTION (PAIRED WITH THEIR MATCHING JOINT) ═════════════ */
+/* ═════════════ 4 · HEADS PAIRED DIRECTLY WITH THEIR JOINT ═════════════ */
 function HeadsPairedSection({ copiedId, onCopy }) {
   return (
     <div className="space-y-4">
-      <p className="font-mono text-xs font-bold tracking-[0.18em] text-iste-body">
-        EACH DOMAIN HEAD IS PAIRED DIRECTLY WITH THEIR CO-LEAD SO YOU KNOW EXACTLY WHO RUNS WHAT.
+      <p className="font-mono text-xs font-bold tracking-[0.16em] text-iste-body">
+        EACH DOMAIN HEAD IS PAIRED WITH THEIR MATCHING JOINT FOR DIRECT CLARITY.
       </p>
 
       <div className="grid gap-6 lg:grid-cols-2">
         {HEAD_JOINT_PAIRS.map((pair) => (
           <article
             key={pair.id}
-            className="flex flex-col overflow-hidden rounded-[2rem] border-2 border-iste-ink shadow-hard"
+            className="flex flex-col overflow-hidden rounded-[2rem] border-[1.5px] border-iste-ink shadow-hard"
             style={{ background: pair.tint }}
           >
-            {/* Domain Header Band */}
             <div
-              className="flex items-center justify-between gap-3 border-b-2 border-iste-ink px-6 py-4"
+              className="flex items-center justify-between gap-3 border-b-[1.5px] border-iste-ink px-6 py-4"
               style={{ background: pair.accent, color: pair.onAccent }}
             >
               <div className="flex items-center gap-2">
-                <SparkIcon size={15} color="currentColor" />
+                <SparkIcon size={14} color="currentColor" />
                 <h2 className="font-display text-2xl font-extrabold tracking-tight">
                   {pair.title}
                 </h2>
               </div>
               <Link
                 to="/domains"
-                className="inline-flex items-center gap-1 rounded-full border-2 border-iste-ink bg-white px-3 py-1 font-mono text-[10px] font-extrabold text-iste-ink"
+                className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-iste-ink bg-iste-paper px-3 py-1 font-mono text-[10px] font-extrabold text-iste-ink"
               >
                 Domain Brief <ArrowUpRight size={11} />
               </Link>
             </div>
 
-            {/* Paired Lead Cards */}
             <div className={`grid flex-1 gap-4 p-5 ${pair.joint ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
-              {/* Head */}
               {pair.head && (
-                <div className="flex flex-col justify-between rounded-2xl border-2 border-iste-ink bg-white p-5 shadow-hard-sm">
+                <div className="flex flex-col justify-between rounded-2xl border-[1.5px] border-iste-ink bg-iste-paper p-5 shadow-hard-sm">
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full border border-iste-ink bg-iste-ink px-2.5 py-0.5 font-mono text-[10px] font-bold text-iste-canvas">
+                      <span className="rounded-full border border-iste-ink bg-iste-ink px-2.5 py-0.5 font-mono text-[10px] font-bold text-iste-paper">
                         DOMAIN HEAD
                       </span>
                       <span
-                        className="grid h-10 w-10 place-items-center rounded-xl border-2 border-iste-ink font-display text-sm font-extrabold text-iste-ink"
+                        className="grid h-10 w-10 place-items-center rounded-xl border-[1.5px] border-iste-ink font-display text-sm font-extrabold"
                         style={{ background: pair.accent, color: pair.onAccent }}
                       >
                         {initialsOf(pair.head.name)}
@@ -512,44 +541,29 @@ function HeadsPairedSection({ copiedId, onCopy }) {
                     <h3 className="mt-4 font-display text-xl font-extrabold text-iste-ink">
                       {pair.head.name}
                     </h3>
-                    <p className="mt-0.5 text-xs font-semibold text-iste-body">
-                      {pair.head.role}
-                    </p>
+                    <p className="mt-0.5 text-xs font-semibold text-iste-body">{pair.head.role}</p>
                   </div>
-                  <PhoneActions
-                    phone={pair.head.phone}
-                    name={pair.head.name}
-                    copiedId={copiedId}
-                    onCopy={onCopy}
-                  />
+                  <PhoneActions phone={pair.head.phone} name={pair.head.name} copiedId={copiedId} onCopy={onCopy} />
                 </div>
               )}
 
-              {/* Paired Joint */}
               {pair.joint && (
-                <div className="flex flex-col justify-between rounded-2xl border-2 border-iste-ink bg-iste-canvas p-5 shadow-hard-sm">
+                <div className="flex flex-col justify-between rounded-2xl border-[1.5px] border-iste-ink bg-iste-canvas p-5 shadow-hard-sm">
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="rounded-full border border-iste-ink bg-iste-yellow px-2.5 py-0.5 font-mono text-[10px] font-bold text-iste-ink">
                         JOINT LEAD
                       </span>
-                      <span className="grid h-10 w-10 place-items-center rounded-xl border-2 border-iste-ink bg-white font-display text-sm font-extrabold text-iste-ink">
+                      <span className="grid h-10 w-10 place-items-center rounded-xl border-[1.5px] border-iste-ink bg-iste-paper font-display text-sm font-extrabold text-iste-ink">
                         {initialsOf(pair.joint.name)}
                       </span>
                     </div>
                     <h3 className="mt-4 font-display text-xl font-extrabold text-iste-ink">
                       {pair.joint.name}
                     </h3>
-                    <p className="mt-0.5 text-xs font-semibold text-iste-body">
-                      {pair.joint.role}
-                    </p>
+                    <p className="mt-0.5 text-xs font-semibold text-iste-body">{pair.joint.role}</p>
                   </div>
-                  <PhoneActions
-                    phone={pair.joint.phone}
-                    name={pair.joint.name}
-                    copiedId={copiedId}
-                    onCopy={onCopy}
-                  />
+                  <PhoneActions phone={pair.joint.phone} name={pair.joint.name} copiedId={copiedId} onCopy={onCopy} />
                 </div>
               )}
             </div>
@@ -560,7 +574,7 @@ function HeadsPairedSection({ copiedId, onCopy }) {
   );
 }
 
-/* ═════════════ 5 · JOINTS DIRECTORY SECTION ═════════════ */
+/* ═════════════ 5 · JOINTS DIRECTORY ═════════════ */
 function JointsSection({ copiedId, onCopy }) {
   return (
     <div className="grid gap-5 md:grid-cols-2">
@@ -573,40 +587,36 @@ function JointsSection({ copiedId, onCopy }) {
         return (
           <div
             key={j.id}
-            className="flex flex-col justify-between rounded-[1.75rem] border-2 border-iste-ink bg-white p-6 shadow-hard"
+            className="flex flex-col justify-between rounded-[1.75rem] border-[1.5px] border-iste-ink bg-iste-paper p-6 shadow-hard"
           >
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div
-                  className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-2 border-iste-ink font-display text-xl font-extrabold text-iste-ink shadow-hard-sm"
-                  style={{ background: domainObj ? domainObj.accent : palette.orange }}
-                >
-                  {initialsOf(j.name)}
-                </div>
-                <div>
-                  <span className="rounded-full border border-iste-ink bg-iste-lavender px-2.5 py-0.5 font-mono text-[10px] font-bold text-iste-indigo">
-                    {domainObj ? `${domainObj.short.toUpperCase()} DOMAIN` : 'SECRETARIAT'}
-                  </span>
-                  <h3 className="mt-1.5 font-display text-2xl font-extrabold text-iste-ink">
-                    {j.name}
-                  </h3>
-                  <p className="text-xs font-semibold text-iste-body">{j.role}</p>
-                </div>
+            <div className="flex items-center gap-4">
+              <div
+                className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-[1.5px] border-iste-ink font-display text-xl font-extrabold shadow-hard-sm"
+                style={{
+                  background: domainObj ? domainObj.accent : palette.orange,
+                  color: domainObj ? domainObj.onAccent : palette.ink,
+                }}
+              >
+                {initialsOf(j.name)}
+              </div>
+              <div>
+                <span className="rounded-full border border-iste-ink bg-iste-lavender px-2.5 py-0.5 font-mono text-[10px] font-bold text-iste-indigo">
+                  {domainObj ? `${domainObj.short.toUpperCase()} DOMAIN` : 'SECRETARIAT'}
+                </span>
+                <h3 className="mt-1.5 font-display text-2xl font-extrabold text-iste-ink">
+                  {j.name}
+                </h3>
+                <p className="text-xs font-semibold text-iste-body">{j.role}</p>
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t-2 border-iste-ink/10 pt-4">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-iste-ink/15 pt-4">
               {matchedHead && (
                 <p className="font-mono text-[11px] font-bold text-iste-body">
-                  Works with <span className="text-iste-ink">{matchedHead.name}</span>
+                  Co-leads with <span className="text-iste-ink">{matchedHead.name}</span>
                 </p>
               )}
-              <PhoneActions
-                phone={j.phone}
-                name={j.name}
-                copiedId={copiedId}
-                onCopy={onCopy}
-              />
+              <PhoneActions phone={j.phone} name={j.name} copiedId={copiedId} onCopy={onCopy} />
             </div>
           </div>
         );
@@ -640,22 +650,21 @@ export default function TeamPage() {
 
   return (
     <main>
-      {/* ─── HERO ─── */}
       <section
         ref={stageRef}
-        className="relative isolate overflow-hidden bg-[#FFE8F0] px-5 pb-16 pt-32 dot-grid md:px-8 md:pt-40"
+        className="relative isolate overflow-hidden bg-iste-rose px-5 pb-16 pt-32 blueprint-grid md:px-8 md:pt-40"
       >
         <DraggableSticker
           constraintsRef={stageRef}
           className="right-[6%] top-[14%] hidden lg:block"
-          rotate={10}
+          rotate={8}
           delay={0.4}
         >
-          <StickerMembers className="h-auto w-36 xl:w-44" />
+          <StickerMembers className="h-auto w-36 xl:w-40" />
         </DraggableSticker>
 
         <div className="mx-auto max-w-7xl">
-          <p className="font-mono text-xs font-bold tracking-[0.25em] text-iste-indigo">
+          <p className="font-mono text-xs font-bold tracking-[0.22em] text-iste-indigo">
             03 — COMMITTEE {chapter.term}
           </p>
           <h1 className="display-xl mt-3 max-w-4xl text-iste-ink">
@@ -663,29 +672,29 @@ export default function TeamPage() {
             <HeroLine delay={0.34}>
               BEHIND THE{' '}
               <span className="serif-italic font-normal normal-case tracking-normal text-iste-orange">
-                Hype.
+                Chapter.
               </span>
             </HeroLine>
           </h1>
           <p className="mt-5 max-w-2xl text-lg font-medium text-iste-body">
-            Five faculty mentors, three Core leads, six paired Domain Heads, and six Joints steering
-            TCET-ISTE.
+            Five faculty mentors, three Executive Core leads, six paired Domain Heads, six Joints,
+            and over 150 Working Committee builders across TCET.
           </p>
 
           <div className="mt-10">
-            <ChapterOrgDiagram activeTab={activeTab} onSelect={selectAndScroll} />
+            <GovernanceMatrix activeTab={activeTab} onSelect={selectAndScroll} />
           </div>
         </div>
       </section>
 
-      {/* ─── DEDICATED SECTION SWITCHER (NO "ALL" TAB — ONLY FACULTY / CORE / HEADS / JOINTS) ─── */}
       <section
         ref={contentRef}
-        className="border-t-2 border-iste-ink bg-iste-canvas px-5 py-16 md:px-8 md:py-24"
+        className="border-t-[1.5px] border-iste-ink bg-iste-canvas px-5 py-16 md:px-8 md:py-24"
       >
         <div className="mx-auto max-w-7xl">
+          {/* Strictly 4 Tabs: Faculty / Core / Heads / Joints */}
           <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap gap-2 rounded-2xl border-2 border-iste-ink bg-white p-2 shadow-hard-sm">
+            <div className="flex flex-wrap gap-2 rounded-2xl border-[1.5px] border-iste-ink bg-iste-paper p-2 shadow-hard-sm">
               {TEAM_SECTIONS.map((tab) => {
                 const active = activeTab === tab.id;
                 return (
@@ -694,10 +703,10 @@ export default function TeamPage() {
                     type="button"
                     {...tabBind}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative rounded-xl border-2 px-5 py-2.5 font-mono text-xs font-bold transition-colors ${
+                    className={`relative rounded-xl border-[1.5px] px-5 py-2.5 font-mono text-xs font-bold transition-colors ${
                       active
-                        ? 'border-iste-ink text-iste-canvas'
-                        : 'border-iste-ink/20 bg-iste-canvas text-iste-ink hover:border-iste-ink'
+                        ? 'border-iste-ink text-iste-paper'
+                        : 'border-iste-ink/25 bg-iste-canvas text-iste-ink hover:border-iste-ink'
                     }`}
                   >
                     {active && (
@@ -715,18 +724,18 @@ export default function TeamPage() {
               })}
             </div>
 
-            <div className="inline-flex items-center gap-2 rounded-full border-2 border-iste-ink bg-iste-yellow px-4 py-2 font-mono text-xs font-bold text-iste-ink shadow-hard-sm">
-              <Users size={14} /> TCET-ISTE {chapter.term}
+            <div className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-iste-ink bg-iste-yellow px-4 py-2 font-mono text-xs font-bold text-iste-ink shadow-hard-sm">
+              <Users size={14} /> 150+ WC Builders Active
             </div>
           </div>
 
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -14 }}
-              transition={{ duration: 0.25 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.24 }}
             >
               {activeTab === 'faculty' && <FacultySection />}
               {activeTab === 'core' && <CoreSlidesSection />}
@@ -739,23 +748,23 @@ export default function TeamPage() {
             </motion.div>
           </AnimatePresence>
 
-          {/* Working Committee Banner */}
-          <div className="mt-14 rounded-[2.25rem] border-2 border-iste-ink bg-iste-indigo p-7 text-white shadow-hard-lg dot-grid-light sm:p-10">
+          {/* 150+ Working Committee Banner */}
+          <div className="mt-14 rounded-[2rem] border-[1.5px] border-iste-ink bg-iste-indigo p-7 text-white shadow-hard-lg dot-grid-light sm:p-10">
             <div className="flex flex-wrap items-center justify-between gap-6">
               <div>
-                <p className="font-mono text-xs font-bold tracking-[0.25em] text-iste-yellow">
+                <p className="font-mono text-xs font-bold tracking-[0.22em] text-iste-yellow">
                   WORKING COMMITTEE {chapter.term}
                 </p>
                 <h3 className="display-md mt-2">
-                  Backed by 20+ Technical &amp; Domain Builders.
+                  Powered by 150+ Builders Across 7 Domains.
                 </h3>
                 <p className="mt-2 max-w-xl text-sm font-medium text-white/85">
                   From automated certificate pipelines and website engineering to live stage
-                  execution, our Working Committee keeps all 7 domains shipping.
+                  production and editorial review, our Working Committee drives everything forward.
                 </p>
               </div>
               <MagneticButton to="/domains" variant="yellow" size="lg">
-                Explore All 7 Domains <ArrowUpRight size={20} />
+                Explore All 7 Domains <ArrowUpRight size={19} />
               </MagneticButton>
             </div>
           </div>

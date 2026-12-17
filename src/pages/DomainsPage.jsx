@@ -1,22 +1,22 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Copy, Phone, Plus, RotateCcw, Sparkles } from 'lucide-react';
 import {
-  domainQuiz,
-  domains,
-  getDomainById,
-  palette,
-} from '../data/isteData';
+  Check,
+  Copy,
+  Crosshair,
+  Phone,
+  Plus,
+  RotateCcw,
+  Sliders,
+  Sparkles,
+} from 'lucide-react';
+import { domains, palette } from '../data/isteData';
 import {
   ArrowUpRight,
-  ConfettiBurst,
   GearSeal,
   SparkIcon,
-  StickerGear,
-  StickerSmiley,
 } from '../components/graphics/BrandVectors';
 import MagneticButton from '../components/motion/MagneticButton';
-import DraggableSticker from '../components/motion/DraggableSticker';
 import { useCursorBind } from '../context/CursorContext';
 
 function HeroLine({ children, delay = 0 }) {
@@ -24,9 +24,9 @@ function HeroLine({ children, delay = 0 }) {
     <span className="block overflow-hidden pb-[0.08em]">
       <motion.span
         className="block"
-        initial={{ y: '112%' }}
+        initial={{ y: '110%' }}
         animate={{ y: '0%' }}
-        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1], delay }}
+        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay }}
       >
         {children}
       </motion.span>
@@ -34,198 +34,299 @@ function HeroLine({ children, delay = 0 }) {
   );
 }
 
-/* ═════════════ 1 · INTERACTIVE DOMAIN MATCHER QUIZ ═════════════ */
-function DomainMatcher({ onJumpToDomain }) {
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState({});
-  const [burstKey, setBurstKey] = useState(0);
-  const optBind = useCursorBind('click');
+/* ═════════════ 1 · INTERACTIVE SIGNAL TUNER + LIVE SVG RADAR MATCHER ═════════════ */
+const AXES = [
+  { key: 'code', label: 'Code & Systems', color: palette.cyan, angle: -90 },
+  { key: 'creative', label: 'Visuals & Story', color: palette.orange, angle: 0 },
+  { key: 'people', label: 'People & Pitch', color: palette.indigo, angle: 90 },
+  { key: 'ops', label: 'Ops & Execution', color: palette.mint, angle: 180 },
+];
 
-  const currentQ = domainQuiz[step];
-  const isComplete = Object.keys(answers).length === domainQuiz.length;
+const VIBE_PRESETS = [
+  { label: 'Dev / Systems', values: { code: 95, creative: 55, people: 40, ops: 75 } },
+  { label: 'Visual Director', values: { code: 45, creative: 98, people: 65, ops: 50 } },
+  { label: 'Stage & Outreach', values: { code: 25, creative: 60, people: 96, ops: 72 } },
+  { label: 'Editorial & Research', values: { code: 40, creative: 70, people: 55, ops: 92 } },
+  { label: 'Event Commander', values: { code: 30, creative: 35, people: 82, ops: 98 } },
+];
 
-  const chooseOption = (qId, option) => {
-    const next = { ...answers, [qId]: option };
-    setAnswers(next);
-    if (step < domainQuiz.length - 1) {
-      setStep(step + 1);
-    } else {
-      setBurstKey((k) => k + 1);
-    }
-  };
+function radarPolygon(vals, cx = 130, cy = 130, maxR = 88) {
+  return AXES.map((a) => {
+    const r = (Math.max(12, vals[a.key] || 0) / 100) * maxR;
+    const rad = (a.angle * Math.PI) / 180;
+    return `${(cx + r * Math.cos(rad)).toFixed(1)},${(cy + r * Math.sin(rad)).toFixed(1)}`;
+  }).join(' ');
+}
 
-  const resetQuiz = () => {
-    setAnswers({});
-    setStep(0);
-  };
+function DomainSignalRadar({ onJumpToDomain }) {
+  const [signals, setSignals] = useState({
+    code: 82,
+    creative: 64,
+    people: 48,
+    ops: 74,
+  });
+  const btnBind = useCursorBind('click');
 
-  let ranked = [];
-  if (isComplete) {
-    const totals = {};
-    Object.values(answers).forEach((opt) => {
-      Object.entries(opt.scores).forEach(([domId, pts]) => {
-        totals[domId] = (totals[domId] || 0) + pts;
-      });
-    });
-    const maxPts = Math.max(1, ...Object.values(totals));
-    ranked = Object.entries(totals)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 3)
-      .map(([id, pts]) => ({
-        domain: getDomainById(id),
-        pct: Math.min(99, Math.max(42, Math.round((pts / maxPts) * 98))),
-      }))
-      .filter((r) => Boolean(r.domain));
-  }
+  const ranked = useMemo(() => {
+    return domains
+      .map((d) => {
+        const p = d.profile || { code: 50, creative: 50, people: 50, ops: 50 };
+        const dist = Math.sqrt(
+          (signals.code - p.code) ** 2 +
+            (signals.creative - p.creative) ** 2 +
+            (signals.people - p.people) ** 2 +
+            (signals.ops - p.ops) ** 2,
+        );
+        const match = Math.max(38, Math.min(99, Math.round(100 - dist * 0.52)));
+        return { domain: d, match };
+      })
+      .sort((a, b) => b.match - a.match);
+  }, [signals]);
 
-  const topMatch = ranked[0]?.domain || null;
+  const top = ranked[0];
+  const top3 = ranked.slice(0, 3);
+  const userPoly = radarPolygon(signals);
+  const matchPoly = radarPolygon(top.domain.profile);
 
   return (
-    <div className="relative overflow-hidden rounded-[2.25rem] border-2 border-iste-ink bg-white p-6 shadow-hard-lg sm:p-8">
-      {isComplete && <ConfettiBurst key={burstKey} count={36} />}
+    <div className="overflow-hidden rounded-[2rem] border-[1.5px] border-iste-ink bg-iste-paper p-6 shadow-hard-lg sm:p-8">
+      {/* Header + Quick Persona Presets */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b-[1.5px] border-iste-ink/15 pb-5">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-iste-ink bg-iste-yellow px-3.5 py-1 font-mono text-[11px] font-extrabold text-iste-ink shadow-hard-sm">
+            <Sliders size={13} /> INTERACTIVE DOMAIN SIGNAL RADAR
+          </span>
+          <h2 className="display-md mt-2 text-iste-ink">
+            Tune your strengths. Watch your match lock in.
+          </h2>
+        </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-2 rounded-full border-2 border-iste-ink bg-iste-yellow px-3.5 py-1 font-mono text-xs font-bold text-iste-ink shadow-hard-sm">
-          <Sparkles size={14} /> 3-CLICK DOMAIN MATCHER
-        </div>
-        <div className="flex items-center gap-1.5">
-          {domainQuiz.map((q, idx) => {
-            const done = Boolean(answers[q.id]);
-            const active = !isComplete && idx === step;
-            return (
-              <button
-                key={q.id}
-                type="button"
-                aria-label={`Question ${idx + 1}`}
-                onClick={() => setStep(idx)}
-                className={`h-3 rounded-full border-2 border-iste-ink transition-all ${
-                  active
-                    ? 'w-10 bg-iste-orange'
-                    : done
-                    ? 'w-6 bg-iste-mint'
-                    : 'w-6 bg-iste-canvas'
-                }`}
-              />
-            );
-          })}
-        </div>
+        <button
+          type="button"
+          {...btnBind}
+          onClick={() => setSignals({ code: 50, creative: 50, people: 50, ops: 50 })}
+          className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-iste-ink bg-iste-canvas px-3.5 py-1.5 font-mono text-xs font-bold text-iste-ink hover:bg-iste-butter"
+        >
+          <RotateCcw size={13} /> Neutral
+        </button>
       </div>
 
-      <AnimatePresence mode="wait">
-        {isComplete && topMatch ? (
+      {/* Quick Vibe Presets */}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="font-mono text-[10px] font-bold tracking-widest text-iste-body">
+          QUICK PRESETS:
+        </span>
+        {VIBE_PRESETS.map((preset) => (
+          <motion.button
+            key={preset.label}
+            type="button"
+            {...btnBind}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.96 }}
+            onClick={() => setSignals(preset.values)}
+            className="rounded-full border-[1.5px] border-iste-ink bg-iste-canvas px-3 py-1 font-mono text-[11px] font-bold text-iste-ink transition-colors hover:bg-iste-lavender"
+          >
+            {preset.label}
+          </motion.button>
+        ))}
+      </div>
+
+      {/* Main 3-Column Interactive Studio */}
+      <div className="mt-7 grid gap-8 lg:grid-cols-12 lg:items-center">
+        {/* Left: 4 Tactile Sliders */}
+        <div className="space-y-4 lg:col-span-4">
+          {AXES.map((ax) => (
+            <div
+              key={ax.key}
+              className="rounded-2xl border-[1.5px] border-iste-ink bg-iste-canvas p-3.5 shadow-hard-sm"
+            >
+              <div className="flex items-center justify-between font-mono text-xs font-bold text-iste-ink">
+                <span className="flex items-center gap-2">
+                  <span
+                    className="h-2.5 w-2.5 rounded-full border border-iste-ink"
+                    style={{ background: ax.color }}
+                  />
+                  {ax.label}
+                </span>
+                <span className="rounded-md border border-iste-ink/25 bg-white px-2 py-0.5 text-[11px]">
+                  {signals[ax.key]}%
+                </span>
+              </div>
+              <input
+                type="range"
+                min={10}
+                max={100}
+                value={signals[ax.key]}
+                onChange={(e) =>
+                  setSignals((prev) => ({ ...prev, [ax.key]: Number(e.target.value) }))
+                }
+                aria-label={ax.label}
+                className="mt-2.5 h-2.5 w-full cursor-pointer appearance-none rounded-full border border-iste-ink bg-white accent-iste-orange"
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Center: Live Morphing SVG Radar */}
+        <div className="flex flex-col items-center justify-center lg:col-span-4">
+          <div className="relative w-full max-w-[270px] rounded-[1.75rem] border-[1.5px] border-iste-ink bg-iste-canvas p-3 shadow-hard-sm blueprint-grid">
+            <svg
+              viewBox="0 0 260 260"
+              className="h-auto w-full"
+              role="img"
+              aria-label="Live 4-axis domain signal radar"
+            >
+              {/* Concentric diamond rings */}
+              {[0.25, 0.5, 0.75, 1].map((scale) => (
+                <polygon
+                  key={scale}
+                  points={radarPolygon({
+                    code: scale * 100,
+                    creative: scale * 100,
+                    people: scale * 100,
+                    ops: scale * 100,
+                  })}
+                  fill="none"
+                  stroke="#0B1248"
+                  strokeOpacity={scale === 1 ? 0.35 : 0.14}
+                  strokeWidth={scale === 1 ? 1.6 : 1}
+                />
+              ))}
+
+              {/* Crosshair axes */}
+              <line x1="130" y1="42" x2="130" y2="218" stroke="#0B1248" strokeOpacity="0.2" strokeDasharray="3 4" />
+              <line x1="42" y1="130" x2="218" y2="130" stroke="#0B1248" strokeOpacity="0.2" strokeDasharray="3 4" />
+
+              {/* Top Matched Domain Signature (Dashed Overlay) */}
+              <motion.polygon
+                animate={{ points: matchPoly }}
+                transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+                fill={top.domain.accent}
+                fillOpacity="0.16"
+                stroke={top.domain.accent}
+                strokeWidth="2"
+                strokeDasharray="5 4"
+              />
+
+              {/* Live User Signal Polygon */}
+              <motion.polygon
+                animate={{ points: userPoly }}
+                transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+                fill={palette.orange}
+                fillOpacity="0.28"
+                stroke={palette.ink}
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+              />
+
+              {/* Axis Labels */}
+              <text x="130" y="24" textAnchor="middle" fontFamily="'JetBrains Mono', monospace" fontSize="9.5" fontWeight="700" fill={palette.ink}>
+                CODE
+              </text>
+              <text x="239" y="133" textAnchor="middle" fontFamily="'JetBrains Mono', monospace" fontSize="9.5" fontWeight="700" fill={palette.ink}>
+                VISUAL
+              </text>
+              <text x="130" y="245" textAnchor="middle" fontFamily="'JetBrains Mono', monospace" fontSize="9.5" fontWeight="700" fill={palette.ink}>
+                PEOPLE
+              </text>
+              <text x="21" y="133" textAnchor="middle" fontFamily="'JetBrains Mono', monospace" fontSize="9.5" fontWeight="700" fill={palette.ink}>
+                OPS
+              </text>
+            </svg>
+
+            <div className="mt-1 flex items-center justify-center gap-4 font-mono text-[9.5px] font-bold text-iste-body">
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2.5 w-2.5 rounded-xs border border-iste-ink bg-iste-orange/60" /> You
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span
+                  className="h-2.5 w-2.5 rounded-xs border border-dashed border-iste-ink"
+                  style={{ background: top.domain.accent }}
+                />
+                {top.domain.short}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Live Match Result Card + Top 3 Bars */}
+        <div className="flex flex-col gap-4 lg:col-span-4">
           <motion.div
-            key="result"
-            initial={{ opacity: 0, y: 18 }}
+            key={top.domain.id}
+            initial={{ opacity: 0.7, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -18 }}
-            className="mt-6 grid gap-6 rounded-[1.75rem] border-2 border-iste-ink p-6 lg:grid-cols-12 lg:items-center"
-            style={{ background: topMatch.tint }}
+            className="rounded-[1.5rem] border-[1.5px] border-iste-ink p-5 shadow-hard"
+            style={{ background: top.domain.tint }}
           >
-            <div className="lg:col-span-7">
-              <p className="font-mono text-xs font-bold tracking-[0.2em] text-iste-ink/70">
-                #1 COMPATIBILITY MATCH
-              </p>
-              <h3 className="display-md mt-1 text-iste-ink">{topMatch.name}</h3>
-              <p className="mt-2 text-sm font-medium leading-relaxed text-iste-body">
-                {topMatch.about}
-              </p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <MagneticButton
-                  onClick={() => onJumpToDomain(topMatch.id)}
-                  variant="navy"
-                  size="md"
-                >
-                  Open Blueprint ↓
-                </MagneticButton>
-                <MagneticButton onClick={resetQuiz} variant="white" size="sm">
-                  <RotateCcw size={15} /> Retake Quiz
-                </MagneticButton>
-              </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-iste-ink bg-iste-paper px-2.5 py-0.5 font-mono text-[10px] font-extrabold text-iste-ink">
+                <Crosshair size={11} /> #1 SIGNAL MATCH
+              </span>
+              <span
+                className="rounded-full border-[1.5px] border-iste-ink px-2.5 py-0.5 font-mono text-xs font-extrabold"
+                style={{ background: top.domain.accent, color: top.domain.onAccent }}
+              >
+                {top.match}% FIT
+              </span>
             </div>
 
-            <div className="rounded-2xl border-2 border-iste-ink bg-white p-4 shadow-hard-sm lg:col-span-5">
-              <p className="font-mono text-[10px] font-bold tracking-[0.2em] text-iste-indigo">
-                YOUR TOP 3 FIT SCORES
-              </p>
-              <div className="mt-3 space-y-3">
-                {ranked.map(({ domain, pct }, i) => (
-                  <button
-                    key={domain.id}
-                    type="button"
-                    onClick={() => onJumpToDomain(domain.id)}
-                    className="block w-full text-left"
-                  >
-                    <div className="flex items-center justify-between font-mono text-xs font-bold text-iste-ink">
-                      <span>
-                        0{i + 1}. {domain.short}
-                      </span>
-                      <span>{pct}%</span>
-                    </div>
-                    <div className="mt-1 h-3.5 overflow-hidden rounded-full border-2 border-iste-ink bg-iste-canvas">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${pct}%` }}
-                        transition={{ duration: 0.65, delay: i * 0.12, ease: 'easeOut' }}
-                        className="h-full"
-                        style={{ background: domain.accent }}
-                      />
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key={currentQ.id}
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -24 }}
-            transition={{ duration: 0.22 }}
-            className="mt-6"
-          >
-            <p className="font-mono text-xs font-bold text-iste-indigo">
-              QUESTION 0{step + 1} OF 0{domainQuiz.length}
-            </p>
-            <h3 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-iste-ink sm:text-3xl">
-              {currentQ.question}
+            <h3 className="mt-3 font-display text-2xl font-extrabold text-iste-ink">
+              {top.domain.name}
             </h3>
+            <p className="mt-1.5 text-xs font-medium leading-relaxed text-iste-body">
+              {top.domain.about}
+            </p>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {currentQ.options.map((opt) => {
-                const picked = answers[currentQ.id]?.id === opt.id;
-                return (
-                  <motion.button
-                    key={opt.id}
-                    type="button"
-                    {...optBind}
-                    whileHover={{ y: -3, scale: 1.02 }}
-                    whileTap={{ scale: 0.96 }}
-                    onClick={() => chooseOption(currentQ.id, opt)}
-                    className={`flex items-center gap-3 rounded-2xl border-2 border-iste-ink p-4 text-left shadow-hard-sm transition-colors ${
-                      picked
-                        ? 'bg-iste-yellow text-iste-ink'
-                        : 'bg-iste-canvas hover:bg-iste-lavender'
-                    }`}
-                  >
-                    <span className="text-2xl" aria-hidden="true">
-                      {opt.emoji}
-                    </span>
-                    <span className="text-sm font-bold leading-snug text-iste-ink">
-                      {opt.label}
-                    </span>
-                  </motion.button>
-                );
-              })}
+            <div className="mt-4">
+              <MagneticButton
+                onClick={() => onJumpToDomain(top.domain.id)}
+                variant="navy"
+                size="sm"
+                className="w-full"
+              >
+                Open {top.domain.short} Blueprint ↓
+              </MagneticButton>
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
+
+          {/* Top 3 Live Compatibility Bars */}
+          <div className="rounded-2xl border-[1.5px] border-iste-ink bg-iste-canvas p-4">
+            <p className="font-mono text-[10px] font-bold tracking-[0.18em] text-iste-body">
+              TOP 3 REAL-TIME RANKING
+            </p>
+            <div className="mt-3 space-y-2.5">
+              {top3.map(({ domain, match }, i) => (
+                <button
+                  key={domain.id}
+                  type="button"
+                  onClick={() => onJumpToDomain(domain.id)}
+                  className="block w-full text-left"
+                >
+                  <div className="flex items-center justify-between font-mono text-xs font-bold text-iste-ink">
+                    <span>
+                      0{i + 1}. {domain.short}
+                    </span>
+                    <span>{match}%</span>
+                  </div>
+                  <div className="mt-1 h-2.5 overflow-hidden rounded-full border border-iste-ink bg-white">
+                    <motion.div
+                      animate={{ width: `${match}%` }}
+                      transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                      className="h-full"
+                      style={{ background: domain.accent }}
+                    />
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
 
-/* ═════════════ 2 · SPACED FLOATING KINETIC DOMAIN CARD ═════════════ */
+/* ═════════════ 2 · BELOVED SPACED KINETIC DOMAIN CARD ═════════════ */
 function DomainAccordionCard({ domain, index, isOpen, onToggle, sectionRef }) {
   const [hovered, setHovered] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState('');
@@ -244,13 +345,12 @@ function DomainAccordionCard({ domain, index, isOpen, onToggle, sectionRef }) {
   return (
     <div
       ref={sectionRef}
-      className="overflow-hidden rounded-[2rem] border-2 border-iste-ink shadow-hard transition-colors duration-200"
+      className="overflow-hidden rounded-[2rem] border-[1.5px] border-iste-ink shadow-hard transition-colors duration-200"
       style={{
-        backgroundColor: activeBg ? domain.accent : palette.white,
+        backgroundColor: activeBg ? domain.accent : palette.paper,
         color: activeBg ? domain.onAccent : palette.ink,
       }}
     >
-      {/* Clickable Header */}
       <button
         type="button"
         {...bandBind}
@@ -266,7 +366,6 @@ function DomainAccordionCard({ domain, index, isOpen, onToggle, sectionRef }) {
         onClick={onToggle}
         className="relative w-full overflow-hidden px-6 py-7 text-left sm:px-9 sm:py-9"
       >
-        {/* Signature Flow-Party Hover Marquee */}
         <AnimatePresence>
           {hovered && !isOpen && (
             <motion.div
@@ -284,7 +383,7 @@ function DomainAccordionCard({ domain, index, isOpen, onToggle, sectionRef }) {
                     className={`mx-6 ${i % 2 === 1 ? 'text-outline' : ''}`}
                     style={
                       i % 2 === 1
-                        ? { WebkitTextStroke: '2px currentColor', color: 'transparent' }
+                        ? { WebkitTextStroke: '1.8px currentColor', color: 'transparent' }
                         : undefined
                     }
                   >
@@ -299,8 +398,8 @@ function DomainAccordionCard({ domain, index, isOpen, onToggle, sectionRef }) {
         <div className="relative z-10 flex items-center justify-between gap-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-7">
             <span
-              className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 border-iste-ink font-mono text-base font-extrabold text-iste-ink shadow-hard-sm"
-              style={{ background: activeBg ? '#FFFFFF' : domain.accent }}
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-[1.5px] border-iste-ink font-mono text-base font-extrabold text-iste-ink shadow-hard-sm"
+              style={{ background: activeBg ? palette.paper : domain.accent, color: activeBg ? palette.ink : domain.onAccent }}
             >
               0{index + 1}
             </span>
@@ -311,10 +410,10 @@ function DomainAccordionCard({ domain, index, isOpen, onToggle, sectionRef }) {
                 {domain.contacts.map((c) => (
                   <span
                     key={c.phone}
-                    className="inline-flex items-center gap-1.5 rounded-full border-2 border-iste-ink bg-white px-3 py-1 font-mono text-[11px] font-bold text-iste-ink"
+                    className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-iste-ink bg-iste-paper px-3 py-1 font-mono text-[11px] font-bold text-iste-ink"
                   >
                     {c.name}
-                    <span className="opacity-60">· {c.role.includes('Joint') ? 'Joint' : 'Head'}</span>
+                    <span className="opacity-65">· {c.role.includes('Joint') ? 'Joint' : 'Head'}</span>
                   </span>
                 ))}
               </div>
@@ -324,30 +423,28 @@ function DomainAccordionCard({ domain, index, isOpen, onToggle, sectionRef }) {
           <motion.span
             animate={{ rotate: isOpen ? 45 : hovered ? 90 : 0, scale: hovered ? 1.08 : 1 }}
             transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-iste-ink bg-white text-iste-ink shadow-hard-sm sm:h-14 sm:w-14"
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-[1.5px] border-iste-ink bg-iste-paper text-iste-ink shadow-hard-sm sm:h-14 sm:w-14"
           >
-            <Plus size={26} strokeWidth={3} />
+            <Plus size={25} strokeWidth={2.8} />
           </motion.span>
         </div>
       </button>
 
-      {/* Expanded Blueprint */}
       <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
             <div className="px-5 pb-7 pt-1 sm:px-9 sm:pb-9">
-              <div className="grid gap-6 rounded-[1.75rem] border-2 border-iste-ink bg-iste-canvas p-6 text-iste-ink shadow-hard-sm lg:grid-cols-12 lg:p-8">
-                {/* About & Leads */}
+              <div className="grid gap-6 rounded-[1.75rem] border-[1.5px] border-iste-ink bg-iste-canvas p-6 text-iste-ink shadow-hard-sm lg:grid-cols-12 lg:p-8">
                 <div className="flex flex-col justify-between lg:col-span-5">
                   <div>
                     <span
-                      className="inline-flex items-center gap-1.5 rounded-full border-2 border-iste-ink px-3 py-1 font-mono text-xs font-bold"
+                      className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-iste-ink px-3 py-1 font-mono text-xs font-bold"
                       style={{ background: domain.accent, color: domain.onAccent }}
                     >
                       <SparkIcon size={12} color="currentColor" /> DOMAIN BRIEF
@@ -359,13 +456,13 @@ function DomainAccordionCard({ domain, index, isOpen, onToggle, sectionRef }) {
 
                   <div className="mt-6">
                     <p className="font-mono text-[11px] font-bold tracking-[0.2em] text-iste-body">
-                      DIRECT CONTACTS (2026–27)
+                      DOMAIN LEADS (2026–27)
                     </p>
                     <div className="mt-3 flex flex-col gap-3">
                       {domain.contacts.map((c) => (
                         <div
                           key={c.phone}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-iste-ink bg-white px-4 py-3 shadow-hard-sm"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-[1.5px] border-iste-ink bg-iste-paper px-4 py-3 shadow-hard-sm"
                         >
                           <div>
                             <p className="font-display text-base font-extrabold text-iste-ink">
@@ -379,16 +476,16 @@ function DomainAccordionCard({ domain, index, isOpen, onToggle, sectionRef }) {
                             <a
                               href={`tel:${c.phone}`}
                               {...callBind}
-                              className="inline-flex items-center gap-1 rounded-full border-2 border-iste-ink bg-iste-yellow px-3 py-1 font-mono text-xs font-bold text-iste-ink hover:bg-iste-orange"
+                              className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-iste-ink bg-iste-yellow px-3 py-1 font-mono text-xs font-bold text-iste-ink hover:bg-iste-orange"
                             >
                               <Phone size={12} /> {c.phone}
                             </a>
                             <button
                               type="button"
                               {...copyBind}
-                              aria-label={`Copy ${c.name}'s phone number`}
+                              aria-label={`Copy ${c.name}'s phone`}
                               onClick={() => copyNumber(c.phone)}
-                              className="grid h-8 w-8 place-items-center rounded-full border-2 border-iste-ink bg-iste-canvas hover:bg-iste-mint"
+                              className="grid h-8 w-8 place-items-center rounded-full border-[1.5px] border-iste-ink bg-iste-canvas hover:bg-iste-mint"
                             >
                               {copiedPhone === c.phone ? <Check size={14} /> : <Copy size={14} />}
                             </button>
@@ -399,9 +496,8 @@ function DomainAccordionCard({ domain, index, isOpen, onToggle, sectionRef }) {
                   </div>
                 </div>
 
-                {/* Responsibilities & Expected Skills */}
                 <div className="grid gap-6 sm:grid-cols-2 lg:col-span-7">
-                  <div className="rounded-[1.5rem] border-2 border-iste-ink bg-white p-5">
+                  <div className="rounded-[1.5rem] border-[1.5px] border-iste-ink bg-iste-paper p-5">
                     <p className="font-mono text-xs font-bold tracking-[0.2em] text-iste-indigo">
                       KEY RESPONSIBILITIES
                     </p>
@@ -409,7 +505,7 @@ function DomainAccordionCard({ domain, index, isOpen, onToggle, sectionRef }) {
                       {domain.responsibilities.map((item, i) => (
                         <motion.li
                           key={item}
-                          initial={{ opacity: 0, x: -10 }}
+                          initial={{ opacity: 0, x: -8 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: 0.04 * i }}
                           className="flex items-start gap-2.5 text-sm font-medium text-iste-body"
@@ -426,7 +522,7 @@ function DomainAccordionCard({ domain, index, isOpen, onToggle, sectionRef }) {
                     </ul>
                   </div>
 
-                  <div className="rounded-[1.5rem] border-2 border-iste-ink bg-white p-5">
+                  <div className="rounded-[1.5rem] border-[1.5px] border-iste-ink bg-iste-paper p-5">
                     <p className="font-mono text-xs font-bold tracking-[0.2em] text-iste-orange">
                       EXPECTED SKILLS
                     </p>
@@ -434,8 +530,8 @@ function DomainAccordionCard({ domain, index, isOpen, onToggle, sectionRef }) {
                       {domain.skills.map((skill) => (
                         <motion.span
                           key={skill}
-                          whileHover={{ y: -3, rotate: -1.5, scale: 1.04 }}
-                          className="rounded-full border-2 border-iste-ink px-3.5 py-1.5 text-xs font-bold text-iste-ink shadow-hard-sm"
+                          whileHover={{ y: -2, scale: 1.03 }}
+                          className="rounded-full border-[1.5px] border-iste-ink px-3.5 py-1.5 text-xs font-bold text-iste-ink shadow-hard-sm"
                           style={{ background: domain.tint }}
                         >
                           {skill}
@@ -455,7 +551,6 @@ function DomainAccordionCard({ domain, index, isOpen, onToggle, sectionRef }) {
 
 /* ═════════════ MAIN DOMAINS PAGE ═════════════ */
 export default function DomainsPage() {
-  const stageRef = useRef(null);
   const [openId, setOpenId] = useState('technical');
   const rowRefs = useRef({});
 
@@ -468,36 +563,16 @@ export default function DomainsPage() {
         if (window.__lenis) window.__lenis.scrollTo(y, { duration: 1 });
         else window.scrollTo({ top: y, behavior: 'smooth' });
       }
-    }, 120);
+    }, 100);
   };
 
   return (
     <main>
-      {/* ─── HERO ─── */}
-      <section
-        ref={stageRef}
-        className="relative isolate overflow-hidden bg-iste-lavender px-6 pb-16 pt-32 dot-grid sm:px-10 md:pt-40"
-      >
-        <DraggableSticker
-          constraintsRef={stageRef}
-          className="right-[6%] top-[13%] hidden xl:block"
-          rotate={10}
-          delay={0.4}
-        >
-          <StickerGear className="h-auto w-28" />
-        </DraggableSticker>
-        <DraggableSticker
-          constraintsRef={stageRef}
-          className="left-[3%] top-[16%] hidden 2xl:block"
-          rotate={-10}
-          delay={0.55}
-        >
-          <StickerSmiley className="h-auto w-24" />
-        </DraggableSticker>
-
+      {/* ─── HERO + SIGNAL RADAR ─── */}
+      <section className="relative overflow-hidden bg-iste-lavender px-6 pb-16 pt-32 blueprint-grid sm:px-10 md:pt-40">
         <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-9">
-            <p className="font-mono text-xs font-bold tracking-[0.25em] text-iste-indigo">
+            <p className="font-mono text-xs font-bold tracking-[0.22em] text-iste-indigo">
               02 — OUR 7 DOMAINS
             </p>
             <h1 className="display-xl mt-3 text-iste-ink">
@@ -510,38 +585,35 @@ export default function DomainsPage() {
               </HeroLine>
             </h1>
             <p className="mt-5 max-w-2xl text-lg font-medium text-iste-body">
-              Every flagship event, publication, sponsor pitch, and web portal is powered by seven
-              specialized domains working in sync.
+              Powered by 150+ Working Committee builders organized across seven focused teams—from
+              engineering systems and design campaigns to research editing and live operations.
             </p>
           </div>
           <div className="hidden justify-end lg:col-span-3 lg:flex">
-            <GearSeal size={170} />
+            <GearSeal size={160} />
           </div>
         </div>
 
-        {/* Quiz Widget */}
         <div className="mx-auto mt-12 max-w-7xl">
-          <DomainMatcher onJumpToDomain={jumpToDomain} />
+          <DomainSignalRadar onJumpToDomain={jumpToDomain} />
         </div>
       </section>
 
-      {/* ─── GENEROUSLY SPACED 7 DOMAIN CARDS ─── */}
+      {/* ─── SPACED KINETIC DOMAIN CARDS ─── */}
       <section
         aria-label="All seven TCET-ISTE domains"
-        className="border-y-2 border-iste-ink bg-iste-canvas px-6 py-16 dot-grid sm:px-10 md:py-24"
+        className="border-y-[1.5px] border-iste-ink bg-iste-canvas px-6 py-16 dot-grid sm:px-10 md:py-24"
       >
         <div className="mx-auto max-w-7xl">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-xs font-bold tracking-[0.22em] text-iste-orange">
+              <p className="font-mono text-xs font-bold tracking-[0.2em] text-iste-orange">
                 TAP ANY DOMAIN TO EXPAND
               </p>
-              <h2 className="display-md mt-1 text-iste-ink">
-                Domain Blueprints &amp; Leads
-              </h2>
+              <h2 className="display-md mt-1 text-iste-ink">Domain Blueprints &amp; Leads</h2>
             </div>
-            <span className="rounded-full border-2 border-iste-ink bg-white px-4 py-1.5 font-mono text-xs font-bold text-iste-ink shadow-hard-sm">
-              7 Active Domains · 2026–27
+            <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-iste-ink bg-iste-paper px-4 py-1.5 font-mono text-xs font-bold text-iste-ink shadow-hard-sm">
+              <Sparkles size={13} className="text-iste-orange" /> 7 Active Domains · 2026–27
             </span>
           </div>
 
@@ -563,18 +635,18 @@ export default function DomainsPage() {
       </section>
 
       {/* ─── BOTTOM CTA ─── */}
-      <section className="bg-iste-lavender px-6 py-16 sm:px-10">
+      <section className="bg-iste-butter px-6 py-16 sm:px-10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6">
           <div>
             <p className="font-mono text-xs font-bold tracking-[0.2em] text-iste-indigo">
-              MEET THE LEADS
+              MEET THE COMMITTEE
             </p>
             <h2 className="display-md mt-1 text-iste-ink">
-              See the Faculty, Core Slides, Heads &amp; Joints.
+              See Faculty, Core Slides, Paired Heads &amp; 150+ Builders.
             </h2>
           </div>
           <MagneticButton to="/team" variant="indigo" size="lg">
-            Meet the Committee <ArrowUpRight size={20} />
+            Meet the Committee <ArrowUpRight size={19} />
           </MagneticButton>
         </div>
       </section>

@@ -12,9 +12,9 @@ const LETTERS = ['T', 'C', 'E', 'T', '\u00A0', '×', '\u00A0', 'I', 'S', 'T', 'E
 const lift = (index, active) => {
   if (active === null) return '0%';
   const d = Math.abs(index - active);
-  if (d === 0) return '-16%';
-  if (d === 1) return '-7%';
-  if (d === 2) return '-2%';
+  if (d === 0) return '-18%';
+  if (d === 1) return '-8%';
+  if (d === 2) return '-3%';
   return '0%';
 };
 
@@ -24,11 +24,11 @@ function FooterLink({ to, children }) {
     <Link
       to={to}
       {...bind}
-      className="group inline-flex items-center gap-2 font-display text-xl font-bold tracking-tight text-white/90 transition-colors hover:text-white"
+      className="group inline-flex items-center gap-2 font-display text-xl font-bold tracking-tight text-white transition-colors hover:text-iste-yellow"
     >
       <motion.span
         whileHover={{ x: 6 }}
-        transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 18 }}
         className="inline-flex items-center gap-2"
       >
         {children}
@@ -47,10 +47,10 @@ function ExternalChip({ href, icon: Icon, children }) {
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
       {...bind}
-      whileHover={{ y: -2 }}
-      whileTap={{ scale: 0.97 }}
-      style={{ color: '#0B1538' }}
-      className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white px-4 py-2 font-mono text-xs font-bold text-iste-ink shadow-hard-sm transition-colors hover:bg-slate-100"
+      whileHover={{ x: -1, y: -1, boxShadow: '4px 4px 0px #F26522' }}
+      whileTap={{ x: 2, y: 2, boxShadow: '1px 1px 0px #F26522' }}
+      style={{ color: '#0B1248', boxShadow: '2px 2px 0px #F26522' }}
+      className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-iste-ink bg-iste-paper px-4 py-2 font-mono text-xs font-bold text-iste-ink"
     >
       {Icon && <Icon size={14} className="shrink-0 text-iste-orange" />}
       <span>{children}</span>
@@ -69,7 +69,7 @@ export default function Footer() {
   };
   const releaseSoon = () => {
     window.clearTimeout(releaseTimer.current);
-    releaseTimer.current = window.setTimeout(() => setActive(null), 400);
+    releaseTimer.current = window.setTimeout(() => setActive(null), 420);
   };
 
   const backToTop = () => {
@@ -79,18 +79,17 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-iste-ink text-white dot-grid-light">
+    <footer className="relative overflow-hidden border-t-[1.5px] border-iste-ink bg-iste-ink text-white dot-grid-light">
       <div className="mx-auto max-w-7xl px-5 pt-16 md:px-8 md:pt-24">
         <div className="grid gap-12 md:grid-cols-12">
-          {/* Pitch + visible social/college links */}
           <div className="md:col-span-5">
-            <p className="mb-4 flex items-center gap-2 font-mono text-xs font-bold tracking-[0.22em] text-iste-orange">
-              <SparkIcon size={13} color={palette.orange} /> {chapter.short} · {chapter.term}
+            <p className="mb-4 flex items-center gap-2 font-mono text-xs font-bold tracking-[0.22em] text-iste-yellow">
+              <SparkIcon size={13} color={palette.yellow} /> {chapter.short} · {chapter.term}
             </p>
             <h2 className="display-md max-w-md text-white">
               Let’s build something <span className="serif-italic text-iste-orange">loud.</span>
             </h2>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-300">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/80">
               {chapter.tagline}
             </p>
             <div className="mt-6 flex flex-wrap gap-2.5">
@@ -106,10 +105,9 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Quick links */}
           <nav className="md:col-span-3" aria-label="Footer">
-            <p className="mb-4 font-mono text-xs font-bold tracking-[0.22em] text-slate-400">
-              NAVIGATION
+            <p className="mb-4 font-mono text-xs font-bold tracking-[0.22em] text-iste-yellow">
+              PAGES
             </p>
             <ul className="flex flex-col gap-2.5">
               {navLinks.map((l) => (
@@ -120,19 +118,18 @@ export default function Footer() {
             </ul>
           </nav>
 
-          {/* Address + Back to top */}
           <div className="md:col-span-4">
-            <p className="mb-4 font-mono text-xs font-bold tracking-[0.22em] text-slate-400">
-              CAMPUS CHAPTER
+            <p className="mb-4 font-mono text-xs font-bold tracking-[0.22em] text-iste-yellow">
+              FIND US
             </p>
-            <address className="rounded-2xl border border-white/12 bg-white/5 p-5 not-italic backdrop-blur-xs">
+            <address className="rounded-2xl border-[1.5px] border-white/25 bg-white/8 p-5 not-italic">
               <p className="font-display text-lg font-bold leading-snug text-white">
                 {chapter.college}
               </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{chapter.address}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-white/75">{chapter.address}</p>
             </address>
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <MagneticButton to="/portal" variant="orange" size="sm">
+              <MagneticButton to="/portal" variant="yellow" size="sm">
                 Member Portal <ArrowUpRight size={15} />
               </MagneticButton>
               <MagneticButton onClick={backToTop} variant="white" size="sm" cursor="click" cursorLabel="UP ↑">
@@ -143,7 +140,7 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Interactive TCET × ISTE watermark (NO "PLAY" cursor label!) */}
+      {/* Tactile TCET × ISTE watermark (NO "PLAY" label!) */}
       <div
         className="mt-10 select-none overflow-x-clip px-2 pt-12 text-center md:mt-14"
         onPointerLeave={releaseSoon}
@@ -163,9 +160,14 @@ export default function Footer() {
               onPointerUp={releaseSoon}
               animate={{
                 y: lift(i, active),
-                color: active === i ? '#FFFFFF' : ch === '×' ? palette.orange : 'rgba(255,255,255,0.16)',
+                color:
+                  active === i
+                    ? palette.yellow
+                    : ch === '×'
+                    ? palette.orange
+                    : 'rgba(255,253,248,0.22)',
               }}
-              transition={{ type: 'spring', stiffness: 360, damping: 18, mass: 0.6 }}
+              transition={{ type: 'spring', stiffness: 390, damping: 16, mass: 0.6 }}
               className="inline-block pb-[0.06em]"
             >
               {ch}
@@ -174,11 +176,11 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/10 bg-[#070E28] px-5 py-4 md:px-8">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 font-mono text-xs text-slate-300">
+      <div className="border-t border-white/15 bg-[#070C30] px-5 py-4 md:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 font-mono text-xs text-white/75">
           <span>© {chapter.term} {chapter.name}</span>
-          <span className="font-semibold text-white">{chapter.builderCredit}</span>
-          <span className="text-slate-400">{chapter.location}</span>
+          <span className="font-bold text-iste-yellow">{chapter.builderCredit}</span>
+          <span>{chapter.location}</span>
         </div>
       </div>
     </footer>

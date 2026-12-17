@@ -6,13 +6,13 @@ import { useCursorBind } from '../../context/CursorContext';
 const MotionLink = motion.create(Link);
 
 const TONES = {
-  orange: 'bg-iste-orange text-white border-iste-orange hover:bg-[#C2410C]',
-  indigo: 'bg-iste-indigo text-white border-iste-indigo hover:bg-[#1E40AF]',
-  yellow: 'bg-iste-yellow text-iste-ink border-iste-yellow hover:bg-[#D97706] hover:text-white',
-  mint: 'bg-iste-mint text-white border-iste-mint hover:bg-[#0F766E]',
-  white: 'bg-white text-iste-ink border-iste-ink/15 hover:border-iste-ink/35 hover:bg-slate-50',
-  navy: 'bg-iste-ink text-white border-iste-ink hover:bg-[#162456]',
-  pink: 'bg-iste-pink text-white border-iste-pink hover:bg-[#BE123C]',
+  orange: 'bg-iste-orange text-iste-ink hover:bg-[#FF7330]',
+  indigo: 'bg-iste-indigo text-white hover:bg-[#1E3BF0]',
+  yellow: 'bg-iste-yellow text-iste-ink hover:bg-[#FFB636]',
+  mint: 'bg-iste-mint text-iste-ink hover:bg-[#14BE92]',
+  white: 'bg-iste-paper text-iste-ink hover:bg-white',
+  navy: 'bg-iste-ink text-iste-canvas hover:bg-[#162066]',
+  pink: 'bg-iste-pink text-white hover:bg-[#EE5275]',
 };
 
 const SIZES = {
@@ -22,12 +22,12 @@ const SIZES = {
 };
 
 const SHADOW = {
-  rest: '0 8px 20px -8px rgba(11, 21, 56, 0.22)',
-  hover: '0 14px 28px -8px rgba(11, 21, 56, 0.30)',
-  press: '0 3px 10px -4px rgba(11, 21, 56, 0.20)',
+  rest: '3px 3px 0px #0B1248',
+  hover: '5px 5px 0px #0B1248',
+  press: '1px 1px 0px #0B1248',
 };
 
-const MAGNET_SPRING = { stiffness: 320, damping: 20, mass: 0.45 };
+const MAGNET_SPRING = { stiffness: 360, damping: 18, mass: 0.45 };
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 export default function MagneticButton({
@@ -41,8 +41,8 @@ export default function MagneticButton({
   cursor = 'click',
   cursorLabel,
   className = '',
-  pull = 9,
-  radius = 22,
+  pull = 10,
+  radius = 24,
   shadow = true,
   disabled = false,
   ...rest
@@ -102,7 +102,7 @@ export default function MagneticButton({
   }, [disabled, pull, radius, x, y]);
 
   const classes = [
-    'inline-flex select-none items-center justify-center whitespace-nowrap rounded-full border font-sans font-semibold transition-colors',
+    'inline-flex select-none items-center justify-center whitespace-nowrap rounded-full border-[1.5px] border-iste-ink font-sans font-bold transition-colors',
     TONES[variant] || TONES.orange,
     SIZES[size] || SIZES.md,
     disabled ? 'pointer-events-none opacity-50' : '',
@@ -113,9 +113,9 @@ export default function MagneticButton({
     ...rest,
     className: classes,
     style: shadow ? { boxShadow: SHADOW.rest } : undefined,
-    whileHover: shadow ? { y: -2, boxShadow: SHADOW.hover } : { y: -1 },
-    whileTap: shadow ? { y: 1, scale: 0.98, boxShadow: SHADOW.press } : { scale: 0.97 },
-    transition: { type: 'spring', stiffness: 450, damping: 24 },
+    whileHover: shadow ? { x: -1, y: -1, boxShadow: SHADOW.hover } : { scale: 1.03 },
+    whileTap: shadow ? { x: 2, y: 2, scale: 0.98, boxShadow: SHADOW.press } : { scale: 0.95 },
+    transition: { type: 'spring', stiffness: 480, damping: 24 },
   };
 
   let content;

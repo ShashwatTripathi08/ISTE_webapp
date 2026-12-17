@@ -16,6 +16,7 @@ import {
   ChevronRight,
   Compass,
   FileText,
+  Layers,
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
@@ -30,7 +31,6 @@ import {
 } from '../data/isteData';
 import {
   ArrowUpRight,
-  GearSeal,
   SparkIcon,
   StickerGear,
   StickerPlane,
@@ -79,7 +79,46 @@ function smoothPath(pts) {
   return d;
 }
 
-/* ═════════════ 1 · EDITORIAL HERO (NO STICKERS · TCET-ISTE + QUOTE) ═════════════ */
+/* ═════════════ 1 · TOUCH-ALIVE HERO WITH INTERACTIVE INDEX DECK ═════════════ */
+const HERO_PLATES = [
+  {
+    id: 'multicon',
+    tag: '01 · UP NEXT',
+    title: 'MULTICON-W',
+    sub: 'International Research Conference',
+    meta: 'Spring 2027 · Dates TBA',
+    bg: '#2E4BFF',
+    fg: '#FFFFFF',
+    chipBg: '#F5A623',
+    chipFg: '#0B1248',
+    to: '/events',
+  },
+  {
+    id: 'domains',
+    tag: '02 · CHAPTER',
+    title: '07 Domains',
+    sub: 'Technical, Creative, PR, Sponsorship, Publication, Inhouse & Hospitality.',
+    meta: '150+ Working Committee Builders',
+    bg: '#FFFDF8',
+    fg: '#0B1248',
+    chipBg: '#0FA981',
+    chipFg: '#0B1248',
+    to: '/domains',
+  },
+  {
+    id: 'byte',
+    tag: '03 · PUBLICATION',
+    title: 'THE BYTE',
+    sub: 'Bi-annual engineering magazine & research bulletins curated by students.',
+    meta: 'Vol. 14 · Submissions Open',
+    bg: '#F26522',
+    fg: '#0B1248',
+    chipBg: '#0B1248',
+    chipFg: '#FFFDF8',
+    to: '/toolkit',
+  },
+];
+
 function HeroLine({ children, delay }) {
   return (
     <span className="block overflow-hidden pb-[0.08em]">
@@ -87,7 +126,7 @@ function HeroLine({ children, delay }) {
         className="block"
         initial={{ y: '110%' }}
         animate={{ y: '0%' }}
-        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1], delay }}
+        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay }}
       >
         {children}
       </motion.span>
@@ -95,108 +134,214 @@ function HeroLine({ children, delay }) {
   );
 }
 
+function InteractiveHeroDeck() {
+  const [frontIdx, setFrontIdx] = useState(0);
+  const [coords, setCoords] = useState({ x: 50, y: 50 });
+  const stageBind = useCursorBind('click', 'CYCLE ↻');
+
+  const cycle = () => setFrontIdx((i) => (i + 1) % HERO_PLATES.length);
+
+  const handlePointer = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setCoords({
+      x: Math.round(((e.clientX - r.left) / r.width) * 100),
+      y: Math.round(((e.clientY - r.top) / r.height) * 100),
+    });
+  };
+
+  return (
+    <div
+      onPointerMove={handlePointer}
+      onClick={cycle}
+      {...stageBind}
+      className="relative flex min-h-[390px] w-full flex-col justify-between overflow-hidden rounded-[2rem] border-[1.5px] border-iste-ink bg-iste-stone/70 p-5 shadow-hard-lg blueprint-grid sm:min-h-[430px] sm:p-6"
+    >
+      {/* Live tactile frame telemetry */}
+      <div className="relative z-20 flex items-center justify-between font-mono text-[10px] font-bold tracking-widest text-iste-ink/75">
+        <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-iste-ink bg-iste-paper px-2.5 py-0.5 text-iste-ink">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-iste-mint" />
+          TAP TO CYCLE
+        </span>
+        <span className="rounded-full border border-iste-ink/25 bg-white/80 px-2.5 py-0.5">
+          X:{String(coords.x).padStart(2, '0')} · Y:{String(coords.y).padStart(2, '0')}
+        </span>
+      </div>
+
+      {/* Live crosshair reacting to finger/cursor inside frame */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 z-0 w-px bg-iste-orange/35 transition-all duration-75"
+        style={{ left: `${coords.x}%` }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 z-0 h-px bg-iste-indigo/35 transition-all duration-75"
+        style={{ top: `${coords.y}%` }}
+      />
+
+      {/* Interactive Stacked Editorial Plates */}
+      <div className="relative z-10 mx-auto my-4 h-[260px] w-full max-w-[340px]">
+        {HERO_PLATES.map((plate, i) => {
+          const offset = (i - frontIdx + HERO_PLATES.length) % HERO_PLATES.length;
+          const isFront = offset === 0;
+          return (
+            <motion.div
+              key={plate.id}
+              animate={{
+                y: offset * 18,
+                x: offset === 1 ? 16 : offset === 2 ? -14 : 0,
+                scale: 1 - offset * 0.06,
+                rotate: offset === 0 ? -1.5 : offset === 1 ? 3.2 : -4.2,
+                zIndex: HERO_PLATES.length - offset,
+                opacity: 1 - offset * 0.14,
+              }}
+              transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+              className="absolute inset-0 flex flex-col justify-between rounded-[1.5rem] border-[1.5px] border-iste-ink p-5 shadow-hard"
+              style={{ background: plate.bg, color: plate.fg }}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className="rounded-full border-[1.5px] border-iste-ink px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider"
+                  style={{ background: plate.chipBg, color: plate.chipFg }}
+                >
+                  {plate.tag}
+                </span>
+                <Layers size={15} className="opacity-75" />
+              </div>
+
+              <div>
+                <h3 className="font-display text-3xl font-extrabold leading-none tracking-tight sm:text-4xl">
+                  {plate.title}
+                </h3>
+                <p className="mt-2 text-xs font-semibold leading-relaxed opacity-90">
+                  {plate.sub}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between border-t border-current/20 pt-3">
+                <span className="font-mono text-[10px] font-bold opacity-85">{plate.meta}</span>
+                {isFront && (
+                  <Link
+                    to={plate.to}
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-iste-ink bg-white px-2.5 py-1 font-mono text-[10px] font-bold text-iste-ink hover:bg-iste-yellow"
+                  >
+                    Open <ArrowUpRight size={11} />
+                  </Link>
+                )}
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* Bottom dot switchers */}
+      <div className="relative z-20 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          {HERO_PLATES.map((p, idx) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-label={`Show ${p.title}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setFrontIdx(idx);
+              }}
+              className={`h-2.5 rounded-full border-[1.5px] border-iste-ink transition-all ${
+                idx === frontIdx ? 'w-8 bg-iste-orange' : 'w-2.5 bg-iste-paper'
+              }`}
+            />
+          ))}
+        </div>
+        <span className="font-mono text-[10px] font-bold text-iste-ink/75">
+          0{frontIdx + 1} / 0{HERO_PLATES.length}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function Hero() {
   return (
     <section
-      className="relative isolate overflow-hidden bg-iste-canvas px-5 pb-20 pt-32 studio-surface md:px-8 md:pt-40"
-      style={{ minHeight: '94svh' }}
+      className="relative isolate overflow-hidden bg-iste-canvas px-5 pb-16 pt-28 dot-grid md:px-8 md:pb-20 md:pt-36"
+      style={{ minHeight: '92svh' }}
     >
-      {/* Subtle architectural orbital ring accent on right */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-24 top-28 hidden opacity-10 lg:block"
+        className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-12"
+        style={{ minHeight: 'calc(92svh - 10rem)' }}
       >
-        <GearSeal size={420} />
-      </div>
+        {/* Left: Editorial ISTE Title + Student Quote */}
+        <div className="lg:col-span-7">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.45 }}
+            className="mb-5 inline-flex items-center gap-2 rounded-full border-[1.5px] border-iste-ink bg-iste-butter px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-[0.14em] text-iste-ink shadow-hard-sm"
+          >
+            <span className="h-2 w-2 rounded-full bg-iste-orange" />
+            INDIAN SOCIETY FOR TECHNICAL EDUCATION · TCET
+          </motion.div>
 
-      <div
-        className="relative z-10 mx-auto flex max-w-7xl flex-col justify-center"
-        style={{ minHeight: 'calc(94svh - 11rem)' }}
-      >
+          <h1 className="display-xl text-iste-ink">
+            <HeroLine delay={0.3}>
+              THE <span className="text-iste-indigo">ISTE</span>
+            </HeroLine>
+            <HeroLine delay={0.42}>
+              CHAPTER AT{' '}
+              <span className="serif-italic font-normal normal-case tracking-normal text-iste-orange">
+                TCET.
+              </span>
+            </HeroLine>
+          </h1>
+
+          <motion.blockquote
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.62, duration: 0.55 }}
+            className="mt-6 max-w-xl rounded-2xl border-[1.5px] border-iste-ink bg-iste-paper px-5 py-4 shadow-hard-sm"
+          >
+            <p className="font-serif text-xl italic leading-snug text-iste-ink sm:text-2xl">
+              “{chapter.quote}”
+            </p>
+            <footer className="mt-2 font-mono text-[10px] font-bold tracking-wider text-iste-indigo">
+              SESSION {chapter.term} · 07 DOMAINS · 150+ WC BUILDERS
+            </footer>
+          </motion.blockquote>
+
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.78, duration: 0.5 }}
+            className="mt-8 flex flex-wrap items-center gap-3.5"
+          >
+            <MagneticButton to="/events" variant="orange" size="lg">
+              Explore Events <ArrowUpRight size={19} />
+            </MagneticButton>
+            <MagneticButton to="/domains" variant="yellow" size="lg">
+              Find Your Domain
+            </MagneticButton>
+            <MagneticButton to="/portal" variant="navy" size="lg">
+              Member Portal
+            </MagneticButton>
+          </motion.div>
+        </div>
+
+        {/* Right: Tactile Interactive Card Deck */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.25, duration: 0.5 }}
-          className="mb-6 inline-flex w-fit items-center gap-2.5 rounded-full border border-iste-ink/12 bg-white px-4 py-1.5 font-mono text-[11px] font-bold tracking-[0.16em] text-iste-ink shadow-hard-sm"
+          transition={{ delay: 0.55, duration: 0.6 }}
+          className="lg:col-span-5"
         >
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inset-0 animate-radar rounded-full bg-iste-orange" />
-            <span className="relative h-2 w-2 rounded-full bg-iste-orange" />
-          </span>
-          INDIAN SOCIETY FOR TECHNICAL EDUCATION · TCET CHAPTER
-        </motion.div>
-
-        <h1 className="display-xl text-iste-ink">
-          <HeroLine delay={0.35}>
-            THE <span className="text-iste-indigo">ISTE</span>
-          </HeroLine>
-          <HeroLine delay={0.48}>
-            CHAPTER AT{' '}
-            <span className="serif-italic font-normal normal-case tracking-normal text-iste-orange">
-              TCET.
-            </span>
-          </HeroLine>
-        </h1>
-
-        {/* Inspiring Student Engineering Quote */}
-        <motion.blockquote
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.72, duration: 0.6 }}
-          className="mt-7 max-w-2xl border-l-4 border-iste-orange pl-5"
-        >
-          <p className="font-serif text-2xl italic leading-snug text-iste-ink sm:text-3xl">
-            “{chapter.quote}”
-          </p>
-          <footer className="mt-2 font-mono text-xs font-bold tracking-wider text-iste-body">
-            SESSION {chapter.term} · 7 DOMAINS · 150+ WORKING COMMITTEE BUILDERS
-          </footer>
-        </motion.blockquote>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.86, duration: 0.55 }}
-          className="mt-10 flex flex-wrap items-center gap-4"
-        >
-          <MagneticButton to="/events" variant="orange" size="lg">
-            Explore Events <ArrowUpRight size={19} />
-          </MagneticButton>
-          <MagneticButton to="/domains" variant="white" size="lg">
-            Explore 7 Domains
-          </MagneticButton>
-          <MagneticButton to="/portal" variant="navy" size="lg">
-            Member Portal
-          </MagneticButton>
-        </motion.div>
-
-        {/* Clean Institutional Trust Strip */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.05, duration: 0.6 }}
-          className="mt-14 grid max-w-3xl grid-cols-2 gap-4 border-t border-iste-ink/10 pt-6 sm:grid-cols-4"
-        >
-          {[
-            { k: 'UP NEXT', v: 'MULTICON-W' },
-            { k: 'DOMAINS', v: '07 Specialized' },
-            { k: 'BUILDERS', v: '150+ WC Team' },
-            { k: 'PUBLICATION', v: 'THE BYTE' },
-          ].map((item) => (
-            <div key={item.k}>
-              <p className="font-mono text-[10px] font-bold tracking-[0.2em] text-iste-body">
-                {item.k}
-              </p>
-              <p className="mt-1 font-display text-lg font-extrabold text-iste-ink">{item.v}</p>
-            </div>
-          ))}
+          <InteractiveHeroDeck />
         </motion.div>
       </div>
     </section>
   );
 }
 
-/* ═════════════ 2 · CLEAN KINETIC RIBBONS ═════════════ */
+/* ═════════════ 2 · UNCLIPPED CROSSING RIBBONS ═════════════ */
 function Ribbons() {
   return (
     <div
@@ -204,18 +349,16 @@ function Ribbons() {
       aria-label="Chapter highlights"
     >
       <div className="relative z-10 -mx-[6vw] w-[112vw]">
-        <KineticMarquee items={marqueeTop} tone="navy" size="sm" rotate={-1.8} speed={2.0} direction={1} />
+        <KineticMarquee items={marqueeTop} tone="navy" size="sm" rotate={-2} speed={2.1} direction={1} />
       </div>
-      <div className="relative z-20 -mx-[6vw] -mt-1 w-[112vw] md:-mt-2">
-        <KineticMarquee items={marqueeBottom} tone="orange" size="sm" rotate={1.8} speed={2.0} direction={-1} />
+      <div className="relative z-20 -mx-[6vw] -mt-1.5 w-[112vw] md:-mt-2.5">
+        <KineticMarquee items={marqueeBottom} tone="orange" size="sm" rotate={2} speed={2.1} direction={-1} />
       </div>
     </div>
   );
 }
 
-/* ═════════════ 3 · CHAPTER PULSE BENTO (NO 2040+, NO ₹354, NO MEMBERSHIP CARD) ═════════════ */
-const CARD = 'flex h-full flex-col rounded-[1.75rem] border border-iste-ink/10 bg-white p-6 shadow-hard md:p-8';
-
+/* ═════════════ 3 · COLOR-BLOCKED BENTO (NO 2040+, NO ₹354, NO MEMBERSHIP CARD) ═════════════ */
 const GW = 600;
 const GH = 260;
 const BASE = 215;
@@ -226,7 +369,7 @@ const pctY = (y) => (y / GH) * 100;
 function GrowthCard() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-60px' });
-  const [mode, setMode] = useState('curve');
+  const [mode, setMode] = useState('bars');
   const [selected, setSelected] = useState(memberGrowth.length - 1);
 
   const pts = useMemo(
@@ -238,25 +381,25 @@ function GrowthCard() {
   const last = pts[pts.length - 1];
   const area = `${line} L${last.x},${BASE} L${first.x},${BASE} Z`;
   const activeItem = pts[selected] || last;
+  const barColors = [palette.indigo, palette.cyan, palette.mint, palette.yellow, palette.orange];
 
   return (
-    <TiltCard cursor="default" maxTilt={2} scale={1.005} className="md:col-span-4">
-      <div className={CARD}>
+    <TiltCard cursor="default" maxTilt={2.2} scale={1.006} className="md:col-span-4">
+      <div className="flex h-full flex-col rounded-[1.75rem] border-[1.5px] border-iste-ink bg-iste-paper p-6 shadow-hard md:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="font-mono text-[11px] font-bold tracking-[0.2em] text-iste-orange">
               CHAPTER MOMENTUM
             </p>
             <h3 className="display-md mt-1.5 text-iste-ink">
-              Consistent growth, <span className="serif-italic text-iste-indigo">every term.</span>
+              Steady climb, <span className="serif-italic text-iste-indigo">every term.</span>
             </h3>
           </div>
 
-          {/* Toggle Curve vs Bar Chart */}
-          <div className="inline-flex rounded-full border border-iste-ink/12 bg-slate-100 p-1">
+          <div className="inline-flex rounded-full border-[1.5px] border-iste-ink bg-iste-stone p-1">
             {[
-              { id: 'curve', label: 'Trend', icon: TrendingUp },
               { id: 'bars', label: 'Bars', icon: BarChart3 },
+              { id: 'curve', label: 'Trend', icon: TrendingUp },
             ].map(({ id, label, icon: Icon }) => {
               const active = mode === id;
               return (
@@ -265,7 +408,7 @@ function GrowthCard() {
                   type="button"
                   onClick={() => setMode(id)}
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-bold transition-colors ${
-                    active ? 'bg-iste-ink text-white shadow-hard-sm' : 'text-iste-body hover:text-iste-ink'
+                    active ? 'bg-iste-ink text-iste-paper' : 'text-iste-ink hover:bg-white'
                   }`}
                 >
                   <Icon size={13} /> {label}
@@ -275,24 +418,24 @@ function GrowthCard() {
           </div>
         </div>
 
-        <div ref={ref} className="relative mt-5">
+        <div ref={ref} className="relative mt-4">
           <svg viewBox={`0 0 ${GW} ${GH}`} className="h-auto w-full" role="img" aria-label="Chapter growth trajectory from 2022–23 to 2026–27">
             <defs>
               <linearGradient id="momentum-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={palette.indigo} stopOpacity="0.22" />
-                <stop offset="100%" stopColor={palette.indigo} stopOpacity="0" />
+                <stop offset="0%" stopColor={palette.orange} stopOpacity="0.28" />
+                <stop offset="100%" stopColor={palette.indigo} stopOpacity="0.02" />
               </linearGradient>
             </defs>
 
             {[25, 50, 75, 100].map((v) => (
               <line
                 key={v}
-                x1="44"
+                x1="40"
                 x2="564"
                 y1={gy(v)}
                 y2={gy(v)}
-                stroke="#0B1538"
-                strokeOpacity="0.08"
+                stroke="#0B1248"
+                strokeOpacity="0.1"
                 strokeDasharray="4 6"
               />
             ))}
@@ -309,12 +452,12 @@ function GrowthCard() {
                 <motion.path
                   d={line}
                   fill="none"
-                  stroke={palette.indigo}
-                  strokeWidth="3.5"
+                  stroke={palette.ink}
+                  strokeWidth="4"
                   strokeLinecap="round"
                   initial={{ pathLength: 0 }}
                   animate={{ pathLength: inView ? 1 : 0 }}
-                  transition={{ duration: 1.1, ease: 'easeInOut' }}
+                  transition={{ duration: 1.05, ease: 'easeInOut' }}
                 />
               </>
             ) : (
@@ -324,15 +467,16 @@ function GrowthCard() {
                 return (
                   <motion.rect
                     key={p.id}
-                    x={p.x - 24}
-                    width="48"
+                    x={p.x - 26}
+                    width="52"
                     rx="10"
-                    fill={isSel ? palette.orange : palette.indigo}
-                    fillOpacity={isSel ? 1 : 0.28}
+                    fill={barColors[idx % barColors.length]}
+                    stroke={palette.ink}
+                    strokeWidth={isSel ? 2.5 : 1.5}
                     initial={{ y: BASE, height: 0 }}
-                    animate={{ y: p.y, height: barH }}
-                    transition={{ type: 'spring', stiffness: 220, damping: 24, delay: idx * 0.06 }}
-                    style={{ cursor: 'pointer' }}
+                    animate={{ y: isSel ? p.y - 4 : p.y, height: isSel ? barH + 4 : barH }}
+                    transition={{ type: 'spring', stiffness: 250, damping: 22, delay: idx * 0.05 }}
+                    style={{ cursor: 'pointer', opacity: isSel ? 1 : 0.75 }}
                     onClick={() => setSelected(idx)}
                   />
                 );
@@ -348,14 +492,13 @@ function GrowthCard() {
                 fontFamily="'JetBrains Mono', monospace"
                 fontSize="11"
                 fontWeight="700"
-                fill={selected === idx ? palette.orange : palette.body}
+                fill={selected === idx ? palette.orange : palette.ink}
               >
                 {p.year}
               </text>
             ))}
           </svg>
 
-          {/* Interactive Points (in Curve mode) */}
           {mode === 'curve' &&
             pts.map((p, i) => {
               const isSelected = selected === i;
@@ -364,10 +507,8 @@ function GrowthCard() {
                   key={p.id}
                   type="button"
                   aria-label={`${p.year}: ${p.note}`}
-                  className={`absolute grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 transition-colors ${
-                    isSelected
-                      ? 'z-20 border-white bg-iste-orange shadow-hard-sm'
-                      : 'z-10 border-iste-indigo bg-white'
+                  className={`absolute grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[1.5px] border-iste-ink transition-colors ${
+                    isSelected ? 'z-20 bg-iste-orange shadow-hard-sm' : 'z-10 bg-iste-yellow'
                   }`}
                   style={{ left: `${pctX(p.x)}%`, top: `${pctY(p.y)}%` }}
                   initial={{ scale: 0 }}
@@ -384,7 +525,6 @@ function GrowthCard() {
             })}
         </div>
 
-        {/* Clean Milestone Readout */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeItem.id}
@@ -392,34 +532,31 @@ function GrowthCard() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.16 }}
-            className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-iste-ink/10 bg-iste-lavender/65 px-5 py-4"
+            className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[1.5px] border-iste-ink bg-iste-butter px-4 py-3.5 shadow-hard-sm"
           >
             <div>
-              <p className="font-mono text-[10px] font-bold tracking-[0.2em] text-iste-indigo">
+              <p className="font-mono text-[10px] font-bold tracking-[0.2em] text-iste-ink/75">
                 SESSION {activeItem.year}
               </p>
-              <p className="mt-0.5 text-sm font-semibold text-iste-ink">{activeItem.note}</p>
+              <p className="mt-0.5 text-sm font-bold text-iste-ink">{activeItem.note}</p>
             </div>
-            <div className="shrink-0 rounded-xl border border-iste-ink/10 bg-white px-3.5 py-2 text-right">
-              <p className="font-display text-xl font-extrabold leading-none text-iste-ink">
+            <div className="shrink-0 rounded-xl border-[1.5px] border-iste-ink bg-iste-paper px-3.5 py-1.5 text-center">
+              <p className="font-display text-xl font-extrabold leading-none text-iste-orange">
                 {activeItem.events}+
               </p>
-              <p className="mt-0.5 font-mono text-[9px] font-bold text-iste-body">INITIATIVES</p>
+              <p className="mt-0.5 font-mono text-[9px] font-bold text-iste-ink">EVENTS</p>
             </div>
           </motion.div>
         </AnimatePresence>
 
-        {/* Year Selector Chips */}
         <div className="mt-3 flex flex-wrap gap-1.5">
           {pts.map((p, idx) => (
             <button
               key={p.id}
               type="button"
               onClick={() => setSelected(idx)}
-              className={`rounded-full border px-3 py-1 font-mono text-[10px] font-bold transition-colors ${
-                selected === idx
-                  ? 'border-iste-ink bg-iste-ink text-white'
-                  : 'border-iste-ink/12 bg-slate-50 text-iste-body hover:border-iste-ink/30 hover:text-iste-ink'
+              className={`rounded-full border-[1.5px] border-iste-ink px-3 py-1 font-mono text-[10px] font-bold transition-colors ${
+                selected === idx ? 'bg-iste-ink text-iste-paper' : 'bg-iste-canvas text-iste-ink hover:bg-iste-yellow'
               }`}
             >
               {p.year}
@@ -431,7 +568,6 @@ function GrowthCard() {
   );
 }
 
-/* — 3b · Refined Domain Split Donut — */
 function DonutCard() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-60px' });
@@ -440,7 +576,7 @@ function DonutCard() {
   const total = domains.reduce((s, d) => s + d.weight, 0);
   const R = 70;
   const C = 2 * Math.PI * R;
-  const GAP = 4;
+  const GAP = 3.5;
 
   let cum = 0;
   const segs = domains.map((d) => {
@@ -452,17 +588,17 @@ function DonutCard() {
   const hoveredDomain = domains.find((d) => d.id === hovered);
 
   return (
-    <TiltCard cursor="default" maxTilt={2.5} scale={1.005} className="md:col-span-2">
-      <div className={CARD}>
+    <TiltCard cursor="default" maxTilt={2.5} scale={1.008} className="md:col-span-2">
+      <div className="flex h-full flex-col rounded-[1.75rem] border-[1.5px] border-iste-ink bg-iste-lavender p-6 shadow-hard md:p-7">
         <p className="font-mono text-[11px] font-bold tracking-[0.2em] text-iste-indigo">
           DOMAIN SPLIT
         </p>
         <h3 className="display-md mt-1.5 text-iste-ink">7 specialized teams.</h3>
 
-        <div ref={ref} className="relative mx-auto mt-5 aspect-square w-full max-w-[225px]">
+        <div ref={ref} className="relative mx-auto mt-4 aspect-square w-full max-w-[230px]">
           <svg viewBox="0 0 200 200" className="h-full w-full" role="img" aria-label="Donut chart of the seven domains">
             <g transform="rotate(-90 100 100)">
-              <circle cx="100" cy="100" r={R} fill="none" stroke="#0B1538" strokeOpacity="0.06" strokeWidth="26" />
+              <circle cx="100" cy="100" r={R} fill="none" stroke="#0B1248" strokeOpacity="0.08" strokeWidth="30" />
               {segs.map((s, i) => (
                 <motion.circle
                   key={s.d.id}
@@ -471,13 +607,12 @@ function DonutCard() {
                   r={R}
                   fill="none"
                   stroke={s.d.accent}
-                  strokeLinecap="round"
                   strokeDashoffset={-s.offset}
-                  initial={{ strokeDasharray: `0 ${C}`, strokeWidth: 26 }}
+                  initial={{ strokeDasharray: `0 ${C}`, strokeWidth: 30 }}
                   animate={{
                     strokeDasharray: inView ? `${s.len - GAP} ${C - s.len + GAP}` : `0 ${C}`,
-                    strokeWidth: hovered === s.d.id ? 34 : 26,
-                    opacity: hovered && hovered !== s.d.id ? 0.3 : 1,
+                    strokeWidth: hovered === s.d.id ? 40 : 30,
+                    opacity: hovered && hovered !== s.d.id ? 0.35 : 1,
                   }}
                   transition={{
                     strokeDasharray: { duration: 0.9, delay: 0.08 * i, ease: 'easeOut' },
@@ -491,6 +626,7 @@ function DonutCard() {
                 />
               ))}
             </g>
+            <circle cx="100" cy="100" r="46" fill={palette.paper} stroke={palette.ink} strokeWidth="2" />
           </svg>
           <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
             <AnimatePresence mode="wait" initial={false}>
@@ -506,7 +642,7 @@ function DonutCard() {
                     <p className="font-display text-3xl font-extrabold leading-none text-iste-ink">
                       {Math.round((hoveredDomain.weight / total) * 100)}%
                     </p>
-                    <p className="mt-1 font-mono text-[10px] font-bold tracking-widest text-iste-body">
+                    <p className="mt-1 font-mono text-[10px] font-bold tracking-widest text-iste-ink">
                       {hoveredDomain.short.toUpperCase()}
                     </p>
                   </>
@@ -525,7 +661,7 @@ function DonutCard() {
           </div>
         </div>
 
-        <ul className="mt-5 grid grid-cols-2 gap-1.5">
+        <ul className="mt-4 grid grid-cols-2 gap-1.5">
           {domains.map((d) => (
             <li key={d.id}>
               <button
@@ -533,13 +669,13 @@ function DonutCard() {
                 onPointerEnter={() => setHovered(d.id)}
                 onPointerLeave={() => setHovered(null)}
                 onClick={() => setHovered(d.id)}
-                className={`flex w-full items-center gap-2 rounded-lg border px-2 py-1 text-left text-xs font-semibold transition-colors ${
+                className={`flex w-full items-center gap-2 rounded-full border-[1.5px] px-2.5 py-1 text-left text-xs font-bold transition-colors ${
                   hovered === d.id
-                    ? 'border-iste-ink/25 bg-slate-50 text-iste-ink'
-                    : 'border-transparent text-iste-body hover:bg-slate-50 hover:text-iste-ink'
+                    ? 'border-iste-ink bg-iste-paper text-iste-ink'
+                    : 'border-transparent text-iste-ink/80 hover:border-iste-ink hover:bg-iste-paper'
                 }`}
               >
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: d.accent }} />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-iste-ink" style={{ background: d.accent }} />
                 {d.short}
               </button>
             </li>
@@ -550,41 +686,40 @@ function DonutCard() {
           to="/domains"
           className="mt-auto inline-flex items-center gap-1 pt-5 font-mono text-xs font-bold text-iste-indigo hover:underline"
         >
-          Explore domain matcher <ArrowUpRight size={14} />
+          Open Signal Radar Matcher <ArrowUpRight size={14} />
         </Link>
       </div>
     </TiltCard>
   );
 }
 
-/* — 3c · UP NEXT: MULTICON-W SPOTLIGHT (Replaces old AC-STEM countdown & removes Membership Value card) — */
+/* — 3c · UP NEXT: MULTICON-W (Crisp Deep-Navy Slab replacing old countdown) — */
 function NextEventSpotlight() {
-  const nextEvent = events[0]; // MULTICON-W
-
+  const nextEvent = events[0];
   return (
     <motion.div {...rise} className="md:col-span-6">
-      <div className="relative overflow-hidden rounded-[2rem] border border-iste-ink/12 bg-iste-ink p-7 text-white shadow-hard-lg dot-grid-light sm:p-10">
+      <div className="relative overflow-hidden rounded-[2rem] border-[1.5px] border-iste-ink bg-iste-ink p-7 text-white shadow-hard-lg dot-grid-light sm:p-10">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-full bg-iste-orange px-3.5 py-1 font-mono text-[11px] font-bold tracking-wider text-white">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
-                UP NEXT ON CAMPUS
+              <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-iste-ink bg-iste-orange px-3.5 py-1 font-mono text-[11px] font-extrabold tracking-wider text-iste-ink">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-iste-ink" />
+                UP NEXT
               </span>
-              <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1 font-mono text-[11px] font-bold text-slate-200">
+              <span className="rounded-full border border-white/25 bg-iste-mint/20 px-3.5 py-1 font-mono text-[11px] font-bold text-iste-mint">
                 AC-STEM 9.0 CONCLUDED ✓
               </span>
             </div>
 
             <h3 className="display-lg mt-5 text-white">
-              MULTICON-<span className="serif-italic font-normal text-iste-orange">W</span>
+              MULTICON-<span className="serif-italic font-normal text-iste-yellow">W</span>
             </h3>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-300">
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-white/80">
               {nextEvent.blurb}
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <MagneticButton to="/events" variant="orange" size="md">
+              <MagneticButton to="/events" variant="yellow" size="md">
                 View Conference Brief <ArrowUpRight size={18} />
               </MagneticButton>
               <MagneticButton to="/toolkit" variant="white" size="md">
@@ -593,25 +728,27 @@ function NextEventSpotlight() {
             </div>
           </div>
 
-          {/* Right: Structured Status Telemetry Tiles (no clunky timer) */}
           <div className="grid gap-3 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-1">
             {[
-              { icon: CalendarDays, label: 'SCHEDULE', value: 'Dates Announcing Soon (2027)' },
-              { icon: BookOpenCheck, label: 'PUBLICATION TRACK', value: 'Peer-Reviewed Student Research' },
-              { icon: Compass, label: 'HOST CAMPUS', value: 'TCET, Kandivali (East)' },
-            ].map(({ icon: Icon, label, value }) => (
+              { icon: CalendarDays, label: 'SCHEDULE', value: 'Dates Announcing Soon (2027)', color: palette.yellow },
+              { icon: BookOpenCheck, label: 'PUBLICATION TRACK', value: 'Peer-Reviewed Student Research', color: palette.mint },
+              { icon: Compass, label: 'HOST CAMPUS', value: 'TCET, Kandivali (East)', color: palette.orange },
+            ].map(({ icon: Icon, label, value, color }) => (
               <div
                 key={label}
-                className="flex items-center gap-3.5 rounded-2xl border border-white/12 bg-white/8 p-4 backdrop-blur-xs"
+                className="flex items-center gap-3.5 rounded-2xl border-[1.5px] border-white/20 bg-white/8 p-4"
               >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-iste-orange">
-                  <Icon size={19} />
+                <span
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-iste-ink text-iste-ink"
+                  style={{ background: color }}
+                >
+                  <Icon size={18} strokeWidth={2.5} />
                 </span>
                 <div>
-                  <p className="font-mono text-[10px] font-bold tracking-[0.18em] text-slate-400">
+                  <p className="font-mono text-[10px] font-bold tracking-[0.18em] text-white/60">
                     {label}
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold text-white">{value}</p>
+                  <p className="mt-0.5 text-sm font-bold text-white">{value}</p>
                 </div>
               </div>
             ))}
@@ -624,7 +761,7 @@ function NextEventSpotlight() {
 
 function Bento() {
   return (
-    <section className="bg-iste-canvas px-5 py-20 md:px-8 md:py-28">
+    <section className="bg-iste-canvas px-5 py-20 md:px-8 md:py-24">
       <SectionHead kicker="01 — CHAPTER PULSE">
         BUILT FOR <span className="serif-italic text-iste-indigo">impact.</span>
       </SectionHead>
@@ -644,7 +781,7 @@ function DeckCard({ ev, draggedRef }) {
 
   return (
     <motion.div
-      whileHover={{ y: -8 }}
+      whileHover={{ y: -8, rotate: -0.6 }}
       whileTap={{ scale: 0.99 }}
       transition={{ type: 'spring', stiffness: 320, damping: 24 }}
       className="w-[300px] shrink-0 sm:w-[355px]"
@@ -656,10 +793,9 @@ function DeckCard({ ev, draggedRef }) {
         onClick={(e) => {
           if (draggedRef.current) e.preventDefault();
         }}
-        className="group relative flex h-full min-h-[25rem] flex-col overflow-hidden rounded-[2rem] border border-iste-ink/15 p-6 text-white shadow-hard-lg"
+        className="group relative flex h-full min-h-[25rem] flex-col overflow-hidden rounded-[2rem] border-[1.5px] border-iste-ink p-6 text-white shadow-hard-lg"
         style={{ background: ev.fallbackGradient }}
       >
-        {/* Background Photo Layer (loads /public/events/*.jpg if present) */}
         {ev.image && !imgError && (
           <img
             src={ev.image}
@@ -670,41 +806,40 @@ function DeckCard({ ev, draggedRef }) {
           />
         )}
 
-        {/* Editorial Gradient Scrim so text stays crisp over any event photo */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1538] via-[#0B1538]/75 to-[#0B1538]/35"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1248] via-[#0B1248]/72 to-[#0B1248]/30"
         />
 
         <div className="relative z-10 flex items-center justify-between gap-2">
-          <span className="rounded-full border border-white/25 bg-white/15 px-3 py-1 font-mono text-[10px] font-bold tracking-widest text-white backdrop-blur-xs">
+          <span className="rounded-full border-[1.5px] border-iste-ink bg-iste-paper px-3 py-1 font-mono text-[10px] font-bold tracking-widest text-iste-ink">
             {ev.category}
           </span>
           <span
-            className="h-3 w-3 rounded-full ring-2 ring-white/50"
+            className="h-3.5 w-3.5 rounded-full border-[1.5px] border-iste-paper"
             style={{ background: ev.accent }}
           />
         </div>
 
         <div className="relative z-10 mt-auto pt-16">
-          <p className="flex items-center gap-1.5 font-mono text-xs font-semibold text-slate-200">
-            <CalendarDays size={14} className="text-iste-orange" /> {ev.dateLabel}
+          <p className="flex items-center gap-1.5 font-mono text-xs font-bold text-iste-yellow">
+            <CalendarDays size={14} /> {ev.dateLabel}
           </p>
           <h3 className="display-md mt-2 text-white">{ev.title}</h3>
-          <p className="mt-2.5 text-sm leading-relaxed text-slate-200">{ev.blurb}</p>
+          <p className="mt-2.5 text-sm leading-relaxed text-white/85">{ev.blurb}</p>
 
-          <div className="mt-5 flex items-center justify-between gap-2 border-t border-white/15 pt-4">
+          <div className="mt-5 flex items-center justify-between gap-2 border-t border-white/20 pt-4">
             <div className="flex flex-wrap gap-1.5">
               {ev.tracks.slice(0, 2).map((t) => (
                 <span
                   key={t}
-                  className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-white"
+                  className="rounded-full border border-white/25 bg-white/12 px-2.5 py-0.5 text-[11px] font-semibold text-white"
                 >
                   {t}
                 </span>
               ))}
             </div>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-iste-ink transition-transform group-hover:scale-110">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-[1.5px] border-iste-ink bg-iste-yellow text-iste-ink transition-transform group-hover:scale-110">
               <ArrowUpRight size={16} />
             </span>
           </div>
@@ -745,18 +880,18 @@ function EventDeck() {
   };
 
   return (
-    <section className="overflow-hidden border-y border-iste-ink/10 bg-slate-100/80 py-20 md:py-28">
+    <section className="overflow-hidden border-y-[1.5px] border-iste-ink bg-iste-apricot py-20 dot-grid md:py-28">
       <div className="px-5 md:px-8">
         <SectionHead
           kicker="02 — EVENTS ARCHIVE & LINEUP"
-          kickerClass="text-iste-indigo"
+          kickerClass="text-iste-ink"
           right={
             <div className="flex flex-wrap items-center gap-2.5">
               <MagneticButton onClick={() => nudge(-1)} variant="white" size="sm" cursor="click" cursorLabel="PREV" aria-label="Previous events">
-                <ChevronLeft size={18} />
+                <ChevronLeft size={18} strokeWidth={2.8} />
               </MagneticButton>
               <MagneticButton onClick={() => nudge(1)} variant="white" size="sm" cursor="click" cursorLabel="NEXT" aria-label="Next events">
-                <ChevronRight size={18} />
+                <ChevronRight size={18} strokeWidth={2.8} />
               </MagneticButton>
               <MagneticButton to="/events" variant="navy" size="sm">
                 All Events <ArrowUpRight size={15} />
@@ -793,11 +928,11 @@ function EventDeck() {
       </div>
 
       <div className="mx-auto mt-3 max-w-7xl px-5 md:px-8">
-        <div className="h-2 w-full overflow-hidden rounded-full bg-iste-ink/10" aria-hidden="true">
+        <div className="h-2.5 w-full overflow-hidden rounded-full border-[1.5px] border-iste-ink bg-white">
           <motion.div className="h-full w-full origin-left rounded-full bg-iste-orange" style={{ scaleX: progress }} />
         </div>
-        <p className="mt-3 font-mono text-xs font-semibold text-iste-body">
-          Drag, swipe or use the arrows to browse chapter events →
+        <p className="mt-3 font-mono text-xs font-bold text-iste-ink">
+          Drag, flick or use arrows to browse chapter events →
         </p>
       </div>
     </section>
@@ -811,30 +946,30 @@ const TICKS = [
     no: '01',
     title: '7 Domains',
     line: 'Find where your strengths multiply.',
-    more: 'Inhouse, PR, Sponsorship, Creative, Publication, Technical, and Hospitality. Tune your interactive signal radar and meet your leads.',
-    bg: 'bg-iste-ink',
+    more: 'Inhouse, PR, Sponsorship, Creative, Publication, Technical, and Hospitality. Tune the live Signal Radar and meet your leads.',
+    bg: 'bg-iste-indigo',
     fg: 'text-white',
-    pill: 'bg-white text-iste-ink',
+    pill: 'bg-iste-yellow text-iste-ink',
   },
   {
     to: '/toolkit',
     no: '02',
     title: 'Student Toolkit',
-    line: 'Practical utilities built for TCET engineers.',
-    more: 'THE BYTE magazine shelf, MU SGPA converter, custom AICTE hours-to-points tracker, and the Buildathon Studio brief generator.',
-    bg: 'bg-iste-indigo',
-    fg: 'text-white',
-    pill: 'bg-white text-iste-ink',
+    line: 'Utilities built for TCET engineers.',
+    more: 'THE BYTE magazine shelf, MU SGPA converter, custom AICTE hours-to-points tracker, and the Buildathon Studio brief builder.',
+    bg: 'bg-iste-sage',
+    fg: 'text-iste-ink',
+    pill: 'bg-iste-ink text-iste-paper',
   },
   {
     to: '/team',
     no: '03',
     title: 'The Committee',
     line: '150+ builders, one cohesive chapter.',
-    more: 'Faculty advisors, Core leadership slides, paired Domain Heads & Joints, and our 150+ strong Working Committee.',
-    bg: 'bg-iste-apricot',
+    more: 'Faculty advisors, Core slides, paired Domain Heads & Joints, and our 150+ Working Committee builders.',
+    bg: 'bg-iste-butter',
     fg: 'text-iste-ink',
-    pill: 'bg-iste-ink text-white',
+    pill: 'bg-iste-orange text-iste-ink',
   },
 ];
 
@@ -844,7 +979,7 @@ function TickCard({ item, index, hovered, setHovered }) {
   return (
     <motion.div
       animate={{ flexGrow: hovered === null ? 1 : open ? 2.1 : 1 }}
-      transition={{ type: 'spring', stiffness: 240, damping: 28 }}
+      transition={{ type: 'spring', stiffness: 250, damping: 26 }}
       className="min-w-0 lg:basis-0"
       initial={false}
     >
@@ -861,20 +996,20 @@ function TickCard({ item, index, hovered, setHovered }) {
         }}
         onFocus={() => setHovered(index)}
         onBlur={() => setHovered(null)}
-        className={`relative flex h-full min-h-[18rem] flex-col overflow-hidden rounded-[2rem] border border-iste-ink/12 p-7 shadow-hard transition-shadow hover:shadow-hard-lg ${item.bg} ${item.fg}`}
+        className={`relative flex h-full min-h-[18rem] flex-col overflow-hidden rounded-[2rem] border-[1.5px] border-iste-ink p-7 shadow-hard press ${item.bg} ${item.fg}`}
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-10 -right-2 font-display text-[10rem] font-extrabold leading-none opacity-10"
+          className="pointer-events-none absolute -bottom-10 -right-2 font-display text-[10rem] font-extrabold leading-none opacity-15"
         >
           {item.no}
         </span>
         <div className="relative flex items-start justify-between">
-          <span className="font-mono text-xs font-bold tracking-widest opacity-75">{item.no}</span>
+          <span className="font-mono text-xs font-bold tracking-widest opacity-80">{item.no}</span>
           <motion.span
             animate={{ rotate: open ? 45 : 0, scale: open ? 1.12 : 1 }}
             transition={{ type: 'spring', stiffness: 380, damping: 18 }}
-            className={`grid h-10 w-10 place-items-center rounded-full ${item.pill}`}
+            className={`grid h-10 w-10 place-items-center rounded-full border-[1.5px] border-iste-ink ${item.pill}`}
           >
             <ArrowUpRight size={18} />
           </motion.span>
@@ -882,7 +1017,7 @@ function TickCard({ item, index, hovered, setHovered }) {
         <div className="relative mt-auto pt-10">
           <h3 className="display-md">{item.title}</h3>
           <p className="mt-2 max-w-xs text-base font-semibold opacity-90">{item.line}</p>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed opacity-80 lg:hidden">{item.more}</p>
+          <p className="mt-3 max-w-sm text-sm leading-relaxed opacity-85 lg:hidden">{item.more}</p>
           <AnimatePresence initial={false}>
             {open && (
               <motion.p
@@ -890,7 +1025,7 @@ function TickCard({ item, index, hovered, setHovered }) {
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.25 }}
-                className="mt-3 hidden max-w-sm overflow-hidden text-sm leading-relaxed opacity-85 lg:block"
+                className="mt-3 hidden max-w-sm overflow-hidden text-sm leading-relaxed opacity-90 lg:block"
               >
                 {item.more}
               </motion.p>
@@ -918,15 +1053,14 @@ function TickStrip() {
   );
 }
 
-/* ═════════════ 6 · FINAL CTA (KEEPS DRAGGABLE STICKERS · NO ₹354) ═════════════ */
+/* ═════════════ 6 · FINAL CTA (KEEPS MOVABLE BADGES · NO ₹354) ═════════════ */
 function FinalCTA() {
   const stageRef = useRef(null);
   return (
     <section
       ref={stageRef}
-      className="relative isolate overflow-hidden border-t border-iste-ink/10 bg-gradient-to-br from-[#0B1538] via-[#15286B] to-[#1D4ED8] px-5 py-24 text-white dot-grid-light md:px-8 md:py-36"
+      className="relative isolate overflow-hidden border-t-[1.5px] border-iste-ink bg-iste-indigo px-5 py-24 text-white dot-grid-light md:px-8 md:py-36"
     >
-      {/* Movable interactive badges preserved right here */}
       <DraggableSticker constraintsRef={stageRef} className="left-[4%] top-[12%] md:left-[7%]" rotate={-10} delay={0.2}>
         <StickerPlane className="h-auto w-20 sm:w-24 lg:w-32" />
       </DraggableSticker>
@@ -941,21 +1075,21 @@ function FinalCTA() {
       </DraggableSticker>
 
       <div className="pointer-events-none relative z-[5] mx-auto max-w-4xl text-center">
-        <motion.p {...rise} className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 font-mono text-xs font-bold tracking-[0.2em] text-iste-orange backdrop-blur-xs">
+        <motion.p {...rise} className="mb-4 inline-flex items-center gap-2 rounded-full border-[1.5px] border-iste-ink bg-iste-yellow px-4 py-1.5 font-mono text-xs font-bold tracking-[0.18em] text-iste-ink shadow-hard-sm">
           <Sparkles size={13} /> JOIN TCET-ISTE · SESSION {chapter.term}
         </motion.p>
         <motion.h2 {...rise} className="display-xl text-white">
           BUILD BOLD. THINK{' '}
-          <span className="serif-italic font-normal normal-case tracking-normal text-iste-orange">
+          <span className="serif-italic font-normal normal-case tracking-normal text-iste-yellow">
             Louder.
           </span>
         </motion.h2>
-        <motion.p {...rise} className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">
-          Four years of flagship workshops, hackathons, research conferences, and your own verified
-          TCET-ISTE digital member portal.
+        <motion.p {...rise} className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
+          Four years of workshops, research conferences, flagship fests, and your own verified
+          TCET-ISTE digital member vault.
         </motion.p>
         <motion.div {...rise} className="pointer-events-auto mt-10 flex flex-wrap justify-center gap-4">
-          <MagneticButton to="/portal" variant="orange" size="lg">
+          <MagneticButton to="/portal" variant="yellow" size="lg">
             Become a Member <ArrowUpRight size={19} />
           </MagneticButton>
           <MagneticButton to="/domains" variant="white" size="lg">

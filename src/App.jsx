@@ -5,6 +5,7 @@ import Lenis from 'lenis';
 
 import { CursorProvider } from './context/CursorContext';
 import CustomCursor from './components/motion/CustomCursor';
+import TouchRippleStage from './components/motion/TouchRippleStage';
 import PageTransition, { labelForPath } from './components/motion/PageTransition';
 import MagneticButton from './components/motion/MagneticButton';
 import Navbar from './components/layout/Navbar';
@@ -17,7 +18,6 @@ import TeamPage from './pages/TeamPage';
 import ToolkitPage from './pages/ToolkitPage';
 import PortalPage from './pages/PortalPage';
 
-/* ───────── Lenis momentum scrolling (exposed as window.__lenis) ───────── */
 function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -54,7 +54,6 @@ function NotFound() {
   );
 }
 
-/* ───────── Animated route switcher (curtain wipe between pages) ───────── */
 function AnimatedRoutes() {
   const location = useLocation();
   const label = labelForPath(location.pathname);
@@ -80,6 +79,7 @@ export default function App() {
     <BrowserRouter>
       <CursorProvider>
         <SmoothScroll />
+        <TouchRippleStage />
         <CustomCursor />
         <Navbar />
         <AnimatedRoutes />

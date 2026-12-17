@@ -1,55 +1,62 @@
 @import "tailwindcss";
 
 /* ────────────────────────────────────────────────────────────
-   DESIGN TOKENS — TCET-ISTE Swiss Academic Tech (2026–27)
+   DESIGN TOKENS — TCET-ISTE Warm Print × Electric Tech (2026–27)
    ──────────────────────────────────────────────────────────── */
 @theme {
-  --color-iste-canvas: #F8FAFC;
+  --color-iste-canvas: #F6F4EE;
+  --color-iste-paper: #FFFDF8;
+  --color-iste-stone: #EEEAE0;
   --color-iste-white: #FFFFFF;
-  --color-iste-ink: #0B1538;
-  --color-iste-body: #475569;
-  --color-iste-orange: #EA580C;
-  --color-iste-indigo: #1D4ED8;
-  --color-iste-yellow: #F59E0B;
-  --color-iste-mint: #0D9488;
-  --color-iste-pink: #E11D48;
+  --color-iste-ink: #0B1248;
+  --color-iste-body: #333C6B;
+
+  --color-iste-orange: #F26522;
+  --color-iste-indigo: #2E4BFF;
+  --color-iste-yellow: #F5A623;
+  --color-iste-mint: #0FA981;
+  --color-iste-pink: #E04365;
   --color-iste-cyan: #0284C7;
-  --color-iste-amber: #D97706;
-  --color-iste-lavender: #EFF4FF;
-  --color-iste-apricot: #FFF7ED;
-  --color-iste-sky: #F0F9FF;
+  --color-iste-amber: #E58E17;
+
+  --color-iste-lavender: #E8EEFF;
+  --color-iste-apricot: #FFF0E4;
+  --color-iste-sky: #E4F5FC;
+  --color-iste-sage: #E3F6F0;
+  --color-iste-butter: #FDF4DE;
+  --color-iste-rose: #FDEBF0;
 
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --shadow-hard-sm: 0 2px 8px -2px rgba(11, 21, 56, 0.08), 0 1px 2px rgba(11, 21, 56, 0.04);
-  --shadow-hard: 0 14px 34px -14px rgba(11, 21, 56, 0.14), 0 2px 6px rgba(11, 21, 56, 0.05);
-  --shadow-hard-lg: 0 24px 52px -18px rgba(11, 21, 56, 0.20), 0 4px 12px rgba(11, 21, 56, 0.06);
-  --shadow-hard-press: 0 4px 10px -4px rgba(11, 21, 56, 0.12);
+  --shadow-hard-sm: 2px 2px 0 #0B1248;
+  --shadow-hard: 3px 3px 0 #0B1248;
+  --shadow-hard-lg: 6px 6px 0 #0B1248;
+  --shadow-hard-press: 1px 1px 0 #0B1248;
 
   --ease-snap: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 /* ────────────────────────────────────────────────────────────
-   BASE (kept inside @layer base for Tailwind v4 utility priority)
+   BASE (kept inside @layer base so Tailwind v4 utilities win)
    ──────────────────────────────────────────────────────────── */
 @layer base {
   html {
-    background: #F8FAFC;
+    background: #F6F4EE;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
     scrollbar-width: thin;
-    scrollbar-color: #EA580C #F8FAFC;
+    scrollbar-color: #F26522 #F6F4EE;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
     font-family: var(--font-sans);
-    color: #0B1538;
-    background: #F8FAFC;
+    color: #0B1248;
+    background: #F6F4EE;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -58,20 +65,20 @@
 
   #root { isolation: isolate; }
 
-  ::selection { background: #EA580C; color: #FFFFFF; }
+  ::selection { background: #F26522; color: #FFFFFF; }
 
   a { color: inherit; text-decoration: none; }
   button { font: inherit; cursor: pointer; }
   img, svg { display: block; max-width: 100%; }
 
-  :focus-visible { outline: 2.5px solid #1D4ED8; outline-offset: 3px; border-radius: 6px; }
+  :focus-visible { outline: 2.5px solid #2E4BFF; outline-offset: 3px; border-radius: 6px; }
 }
 
-/* Refined scrollbar */
+/* Tactile scrollbar */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: #F8FAFC; border-left: 1px solid rgba(11, 21, 56, 0.08); }
-::-webkit-scrollbar-thumb { background: #94A3B8; border: 2px solid #F8FAFC; border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: #EA580C; }
+::-webkit-scrollbar-track { background: #F6F4EE; border-left: 1.5px solid #0B1248; }
+::-webkit-scrollbar-thumb { background: #F26522; border: 2px solid #F6F4EE; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #2E4BFF; }
 
 /* Hide native cursor ONLY on fine-pointer devices once <CustomCursor/> mounts */
 @media (hover: hover) and (pointer: fine) {
@@ -96,92 +103,88 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes spin-reverse { to { transform: rotate(-360deg); } }
 @keyframes float-y {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-@keyframes wiggle {
-  0%, 100% { transform: rotate(-3deg); }
-  50% { transform: rotate(3deg); }
+  50% { transform: translateY(-7px); }
 }
 @keyframes radar {
-  0% { transform: scale(0.4); opacity: 0.8; }
-  100% { transform: scale(2.4); opacity: 0; }
+  0% { transform: scale(0.45); opacity: 0.85; }
+  100% { transform: scale(2.5); opacity: 0; }
 }
-@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes marquee-x { to { transform: translateX(-50%); } }
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
-@keyframes pop-in {
-  0% { transform: scale(0.8); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
-}
 
 /* ────────────────────────────────────────────────────────────
-   CUSTOM UTILITIES & ARCHITECTURAL TEXTURES
+   CUSTOM UTILITIES & FLAT ARCHITECTURAL PRINT TEXTURES
+   (No blurry corner blobs, no blank notebook dots!)
    ──────────────────────────────────────────────────────────── */
 @utility animate-spin-slow { animation: spin-slow 24s linear infinite; }
-@utility animate-spin-reverse { animation: spin-reverse 30s linear infinite; }
-@utility animate-float { animation: float-y 4.5s ease-in-out infinite; }
-@utility animate-wiggle { animation: wiggle 2.6s ease-in-out infinite; }
-@utility animate-radar { animation: radar 2.2s ease-out infinite; }
-@utility animate-blink { animation: blink 1s steps(1) infinite; }
-@utility animate-marquee { animation: marquee-x 30s linear infinite; }
-@utility animate-pop-in { animation: pop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@utility animate-spin-reverse { animation: spin-reverse 32s linear infinite; }
+@utility animate-float { animation: float-y 4s ease-in-out infinite; }
+@utility animate-radar { animation: radar 2.1s ease-out infinite; }
+@utility animate-marquee { animation: marquee-x 28s linear infinite; }
 
-/* Architectural engineering blueprint grid + subtle studio ambient lighting */
+/* Crisp engineering graph paper + micro anchor dots */
 @utility dot-grid {
   background-image:
-    radial-gradient(circle at 12% 14%, rgba(29, 78, 216, 0.08), transparent 40%),
-    radial-gradient(circle at 88% 82%, rgba(234, 88, 12, 0.07), transparent 42%),
-    linear-gradient(to right, rgba(11, 21, 56, 0.042) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(11, 21, 56, 0.042) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    radial-gradient(rgba(11, 18, 72, 0.16) 1px, transparent 1px),
+    linear-gradient(to right, rgba(11, 18, 72, 0.048) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 18, 72, 0.048) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 40px 40px;
+  background-position: -0.5px -0.5px, 0 0, 0 0;
 }
 
-@utility studio-surface {
+/* Refined diagonal hatching + fine blueprint grid for hero/feature frames */
+@utility blueprint-grid {
   background-image:
-    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(29, 78, 216, 0.11), transparent 65%),
-    radial-gradient(ellipse 50% 45% at 92% 95%, rgba(234, 88, 12, 0.09), transparent 60%),
-    linear-gradient(to right, rgba(11, 21, 56, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(11, 21, 56, 0.04) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    radial-gradient(rgba(46, 75, 255, 0.22) 1.2px, transparent 1.2px),
+    linear-gradient(to right, rgba(11, 21, 56, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 21, 56, 0.055) 1px, transparent 1px);
+  background-size: 36px 36px, 36px 36px, 36px 36px;
 }
 
+/* Dark navy architectural grid */
 @utility dot-grid-light {
   background-image:
-    radial-gradient(circle at 80% 15%, rgba(234, 88, 12, 0.18), transparent 42%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 100% 100%, 44px 44px, 44px 44px;
+    radial-gradient(rgba(245, 166, 35, 0.26) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 38px 38px, 38px 38px, 38px 38px;
 }
 
-/* Soft editorial elevation utilities (mapped to existing shadow names) */
-@utility hard-shadow { box-shadow: 0 14px 34px -14px rgba(11, 21, 56, 0.14), 0 2px 6px rgba(11, 21, 56, 0.05); }
-@utility hard-shadow-sm { box-shadow: 0 2px 8px -2px rgba(11, 21, 56, 0.08), 0 1px 2px rgba(11, 21, 56, 0.04); }
-@utility hard-shadow-lg { box-shadow: 0 24px 52px -18px rgba(11, 21, 56, 0.20), 0 4px 12px rgba(11, 21, 56, 0.06); }
+/* Tactile crisp borders + tight letterpress offset shadows */
+@utility hard-shadow-sm { box-shadow: 2px 2px 0 #0B1248; }
+@utility hard-shadow { box-shadow: 3px 3px 0 #0B1248; }
+@utility hard-shadow-lg { box-shadow: 6px 6px 0 #0B1248; }
 
-/* Display typography presets (exact same fonts preserved) */
+@utility press {
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+  &:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #0B1248; }
+  &:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #0B1248; }
+}
+
+/* Display typography presets (all 4 original fonts preserved) */
 @utility display-xl {
   font-family: var(--font-display);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 0.9;
-  font-size: clamp(3rem, 8.2vw, 7.6rem);
+  font-size: clamp(3rem, 7.6vw, 7.2rem);
 }
 @utility display-lg {
   font-family: var(--font-display);
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 0.95;
-  font-size: clamp(2.2rem, 5.4vw, 4.6rem);
+  font-size: clamp(2.15rem, 5vw, 4.4rem);
 }
 @utility display-md {
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.025em;
-  line-height: 1.06;
-  font-size: clamp(1.65rem, 3.2vw, 2.75rem);
+  line-height: 1.05;
+  font-size: clamp(1.6rem, 3.1vw, 2.6rem);
 }
 @utility serif-italic {
   font-family: var(--font-serif);
@@ -196,11 +199,6 @@ html.lenis, html.lenis body { height: auto; }
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
-}
-@utility shimmer-bg {
-  background-image: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.65) 45%, transparent 70%);
-  background-size: 200% 100%;
-  animation: shimmer 2.8s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
