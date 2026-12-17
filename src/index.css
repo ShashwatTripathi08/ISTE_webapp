@@ -1,55 +1,55 @@
 @import "tailwindcss";
 
 /* ────────────────────────────────────────────────────────────
-   DESIGN TOKENS — TCET-ISTE × "The Flow Party" light editorial
+   DESIGN TOKENS — TCET-ISTE Swiss Academic Tech (2026–27)
    ──────────────────────────────────────────────────────────── */
 @theme {
-  --color-iste-canvas: #FDFBF7;
+  --color-iste-canvas: #F8FAFC;
   --color-iste-white: #FFFFFF;
-  --color-iste-ink: #0B1248;
-  --color-iste-body: #2D3359;
-  --color-iste-orange: #F26522;
-  --color-iste-indigo: #5546FF;
-  --color-iste-yellow: #FFE135;
-  --color-iste-mint: #00D68F;
-  --color-iste-pink: #FF6B9D;
-  --color-iste-cyan: #00B4D8;
-  --color-iste-amber: #FFB703;
-  --color-iste-lavender: #ECE9FF;
-  --color-iste-apricot: #FFF0E5;
-  --color-iste-sky: #E0F7FF;
+  --color-iste-ink: #0B1538;
+  --color-iste-body: #475569;
+  --color-iste-orange: #EA580C;
+  --color-iste-indigo: #1D4ED8;
+  --color-iste-yellow: #F59E0B;
+  --color-iste-mint: #0D9488;
+  --color-iste-pink: #E11D48;
+  --color-iste-cyan: #0284C7;
+  --color-iste-amber: #D97706;
+  --color-iste-lavender: #EFF4FF;
+  --color-iste-apricot: #FFF7ED;
+  --color-iste-sky: #F0F9FF;
 
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --shadow-hard-sm: 3px 3px 0 #0B1248;
-  --shadow-hard: 5px 5px 0 #0B1248;
-  --shadow-hard-lg: 8px 8px 0 #0B1248;
-  --shadow-hard-press: 2px 2px 0 #0B1248;
+  --shadow-hard-sm: 0 2px 8px -2px rgba(11, 21, 56, 0.08), 0 1px 2px rgba(11, 21, 56, 0.04);
+  --shadow-hard: 0 14px 34px -14px rgba(11, 21, 56, 0.14), 0 2px 6px rgba(11, 21, 56, 0.05);
+  --shadow-hard-lg: 0 24px 52px -18px rgba(11, 21, 56, 0.20), 0 4px 12px rgba(11, 21, 56, 0.06);
+  --shadow-hard-press: 0 4px 10px -4px rgba(11, 21, 56, 0.12);
 
   --ease-snap: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 /* ────────────────────────────────────────────────────────────
-   BASE (MUST stay inside @layer base so Tailwind v4 utilities win!)
+   BASE (kept inside @layer base for Tailwind v4 utility priority)
    ──────────────────────────────────────────────────────────── */
 @layer base {
   html {
-    background: #FDFBF7;
+    background: #F8FAFC;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
     scrollbar-width: thin;
-    scrollbar-color: #F26522 #FDFBF7;
+    scrollbar-color: #EA580C #F8FAFC;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
     font-family: var(--font-sans);
-    color: #0B1248;
-    background: #FDFBF7;
+    color: #0B1538;
+    background: #F8FAFC;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -58,20 +58,20 @@
 
   #root { isolation: isolate; }
 
-  ::selection { background: #F26522; color: #FFFFFF; }
+  ::selection { background: #EA580C; color: #FFFFFF; }
 
   a { color: inherit; text-decoration: none; }
   button { font: inherit; cursor: pointer; }
   img, svg { display: block; max-width: 100%; }
 
-  :focus-visible { outline: 3px solid #5546FF; outline-offset: 3px; border-radius: 6px; }
+  :focus-visible { outline: 2.5px solid #1D4ED8; outline-offset: 3px; border-radius: 6px; }
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar { width: 12px; height: 12px; }
-::-webkit-scrollbar-track { background: #FDFBF7; border-left: 2px solid #0B1248; }
-::-webkit-scrollbar-thumb { background: #F26522; border: 2px solid #0B1248; border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: #5546FF; }
+/* Refined scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #F8FAFC; border-left: 1px solid rgba(11, 21, 56, 0.08); }
+::-webkit-scrollbar-thumb { background: #94A3B8; border: 2px solid #F8FAFC; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #EA580C; }
 
 /* Hide native cursor ONLY on fine-pointer devices once <CustomCursor/> mounts */
 @media (hover: hover) and (pointer: fine) {
@@ -80,7 +80,7 @@
 }
 
 /* ────────────────────────────────────────────────────────────
-   LENIS (smooth scroll) recommended CSS
+   LENIS (smooth scroll)
    ──────────────────────────────────────────────────────────── */
 html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
@@ -96,15 +96,15 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes spin-reverse { to { transform: rotate(-360deg); } }
 @keyframes float-y {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  50% { transform: translateY(-8px); }
 }
 @keyframes wiggle {
-  0%, 100% { transform: rotate(-4deg); }
-  50% { transform: rotate(4deg); }
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
 }
 @keyframes radar {
-  0% { transform: scale(0.4); opacity: 0.85; }
-  100% { transform: scale(2.6); opacity: 0; }
+  0% { transform: scale(0.4); opacity: 0.8; }
+  100% { transform: scale(2.4); opacity: 0; }
 }
 @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes marquee-x { to { transform: translateX(-50%); } }
@@ -113,65 +113,75 @@ html.lenis, html.lenis body { height: auto; }
   100% { background-position: 200% 0; }
 }
 @keyframes pop-in {
-  0% { transform: scale(0.6); opacity: 0; }
-  70% { transform: scale(1.08); opacity: 1; }
-  100% { transform: scale(1); }
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 /* ────────────────────────────────────────────────────────────
-   CUSTOM UTILITIES
+   CUSTOM UTILITIES & ARCHITECTURAL TEXTURES
    ──────────────────────────────────────────────────────────── */
-@utility animate-spin-slow { animation: spin-slow 18s linear infinite; }
-@utility animate-spin-reverse { animation: spin-reverse 24s linear infinite; }
-@utility animate-float { animation: float-y 4s ease-in-out infinite; }
-@utility animate-wiggle { animation: wiggle 2.4s ease-in-out infinite; }
-@utility animate-radar { animation: radar 2s ease-out infinite; }
+@utility animate-spin-slow { animation: spin-slow 24s linear infinite; }
+@utility animate-spin-reverse { animation: spin-reverse 30s linear infinite; }
+@utility animate-float { animation: float-y 4.5s ease-in-out infinite; }
+@utility animate-wiggle { animation: wiggle 2.6s ease-in-out infinite; }
+@utility animate-radar { animation: radar 2.2s ease-out infinite; }
 @utility animate-blink { animation: blink 1s steps(1) infinite; }
-@utility animate-marquee { animation: marquee-x 28s linear infinite; }
-@utility animate-pop-in { animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@utility animate-marquee { animation: marquee-x 30s linear infinite; }
+@utility animate-pop-in { animation: pop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
+/* Architectural engineering blueprint grid + subtle studio ambient lighting */
 @utility dot-grid {
-  background-image: radial-gradient(rgba(11, 18, 72, 0.06) 1.6px, transparent 1.6px);
-  background-size: 24px 24px;
+  background-image:
+    radial-gradient(circle at 12% 14%, rgba(29, 78, 216, 0.08), transparent 40%),
+    radial-gradient(circle at 88% 82%, rgba(234, 88, 12, 0.07), transparent 42%),
+    linear-gradient(to right, rgba(11, 21, 56, 0.042) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 21, 56, 0.042) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
 }
-@utility dot-grid-strong {
-  background-image: radial-gradient(rgba(11, 18, 72, 0.14) 1.6px, transparent 1.6px);
-  background-size: 22px 22px;
+
+@utility studio-surface {
+  background-image:
+    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(29, 78, 216, 0.11), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 92% 95%, rgba(234, 88, 12, 0.09), transparent 60%),
+    linear-gradient(to right, rgba(11, 21, 56, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 21, 56, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
 }
+
 @utility dot-grid-light {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.22) 1.6px, transparent 1.6px);
-  background-size: 24px 24px;
+  background-image:
+    radial-gradient(circle at 80% 15%, rgba(234, 88, 12, 0.18), transparent 42%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 44px, 44px 44px;
 }
 
-@utility hard-shadow { box-shadow: 5px 5px 0 #0B1248; }
-@utility hard-shadow-sm { box-shadow: 3px 3px 0 #0B1248; }
-@utility hard-shadow-lg { box-shadow: 8px 8px 0 #0B1248; }
-@utility press {
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
-  &:hover { transform: translate(-1px, -1px); box-shadow: 7px 7px 0 #0B1248; }
-  &:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 #0B1248; }
-}
+/* Soft editorial elevation utilities (mapped to existing shadow names) */
+@utility hard-shadow { box-shadow: 0 14px 34px -14px rgba(11, 21, 56, 0.14), 0 2px 6px rgba(11, 21, 56, 0.05); }
+@utility hard-shadow-sm { box-shadow: 0 2px 8px -2px rgba(11, 21, 56, 0.08), 0 1px 2px rgba(11, 21, 56, 0.04); }
+@utility hard-shadow-lg { box-shadow: 0 24px 52px -18px rgba(11, 21, 56, 0.20), 0 4px 12px rgba(11, 21, 56, 0.06); }
 
+/* Display typography presets (exact same fonts preserved) */
 @utility display-xl {
   font-family: var(--font-display);
   font-weight: 800;
   letter-spacing: -0.04em;
-  line-height: 0.88;
-  font-size: clamp(3.2rem, 8.5vw, 8.5rem);
+  line-height: 0.9;
+  font-size: clamp(3rem, 8.2vw, 7.6rem);
 }
 @utility display-lg {
   font-family: var(--font-display);
   font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 0.92;
-  font-size: clamp(2.4rem, 6vw, 5.5rem);
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+  font-size: clamp(2.2rem, 5.4vw, 4.6rem);
 }
 @utility display-md {
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  font-size: clamp(1.8rem, 3.6vw, 3.2rem);
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+  font-size: clamp(1.65rem, 3.2vw, 2.75rem);
 }
 @utility serif-italic {
   font-family: var(--font-serif);
@@ -181,14 +191,14 @@ html.lenis, html.lenis body { height: auto; }
 }
 @utility text-outline {
   color: transparent;
-  -webkit-text-stroke: 2px currentColor;
+  -webkit-text-stroke: 1.5px currentColor;
 }
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
 }
 @utility shimmer-bg {
-  background-image: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.7) 45%, transparent 70%);
+  background-image: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.65) 45%, transparent 70%);
   background-size: 200% 100%;
   animation: shimmer 2.8s linear infinite;
 }

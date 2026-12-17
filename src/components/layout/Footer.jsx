@@ -12,9 +12,9 @@ const LETTERS = ['T', 'C', 'E', 'T', '\u00A0', '×', '\u00A0', 'I', 'S', 'T', 'E
 const lift = (index, active) => {
   if (active === null) return '0%';
   const d = Math.abs(index - active);
-  if (d === 0) return '-22%';
-  if (d === 1) return '-9%';
-  if (d === 2) return '-3%';
+  if (d === 0) return '-16%';
+  if (d === 1) return '-7%';
+  if (d === 2) return '-2%';
   return '0%';
 };
 
@@ -24,15 +24,15 @@ function FooterLink({ to, children }) {
     <Link
       to={to}
       {...bind}
-      className="group inline-flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-white"
+      className="group inline-flex items-center gap-2 font-display text-xl font-bold tracking-tight text-white/90 transition-colors hover:text-white"
     >
       <motion.span
-        whileHover={{ x: 8 }}
-        transition={{ type: 'spring', stiffness: 400, damping: 16 }}
+        whileHover={{ x: 6 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 20 }}
         className="inline-flex items-center gap-2"
       >
         {children}
-        <ArrowUpRight size={18} className="opacity-0 transition-opacity group-hover:opacity-100" />
+        <ArrowUpRight size={16} className="opacity-0 transition-opacity group-hover:opacity-100" />
       </motion.span>
     </Link>
   );
@@ -47,14 +47,14 @@ function ExternalChip({ href, icon: Icon, children }) {
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
       {...bind}
-      whileHover={{ x: -1, y: -1, boxShadow: '6px 6px 0px #0B1248' }}
-      whileTap={{ x: 3, y: 3, boxShadow: '2px 2px 0px #0B1248' }}
-      style={{ boxShadow: '4px 4px 0px #0B1248', color: '#0B1248' }}
-      className="inline-flex items-center gap-2 rounded-full border-2 border-iste-ink bg-white px-4 py-2 font-mono text-xs font-bold text-iste-ink sm:text-sm"
+      whileHover={{ y: -2 }}
+      whileTap={{ scale: 0.97 }}
+      style={{ color: '#0B1538' }}
+      className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white px-4 py-2 font-mono text-xs font-bold text-iste-ink shadow-hard-sm transition-colors hover:bg-slate-100"
     >
-      {Icon && <Icon size={15} className="shrink-0 text-iste-orange" />}
+      {Icon && <Icon size={14} className="shrink-0 text-iste-orange" />}
       <span>{children}</span>
-      <ArrowUpRight size={15} className="shrink-0" />
+      <ArrowUpRight size={14} className="shrink-0" />
     </motion.a>
   );
 }
@@ -62,7 +62,6 @@ function ExternalChip({ href, icon: Icon, children }) {
 export default function Footer() {
   const [active, setActive] = useState(null);
   const releaseTimer = useRef(0);
-  const keysBind = useCursorBind('click', 'PLAY ♪');
 
   const press = (i) => {
     window.clearTimeout(releaseTimer.current);
@@ -70,36 +69,38 @@ export default function Footer() {
   };
   const releaseSoon = () => {
     window.clearTimeout(releaseTimer.current);
-    releaseTimer.current = window.setTimeout(() => setActive(null), 450);
+    releaseTimer.current = window.setTimeout(() => setActive(null), 400);
   };
 
   const backToTop = () => {
     const lenis = window.__lenis;
-    if (lenis) lenis.scrollTo(0, { duration: 1.4 });
+    if (lenis) lenis.scrollTo(0, { duration: 1.2 });
     else window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <footer className="relative overflow-hidden border-t-2 border-iste-ink bg-iste-indigo text-white dot-grid-light">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-iste-ink text-white dot-grid-light">
       <div className="mx-auto max-w-7xl px-5 pt-16 md:px-8 md:pt-24">
         <div className="grid gap-12 md:grid-cols-12">
           {/* Pitch + visible social/college links */}
           <div className="md:col-span-5">
-            <p className="mb-4 flex items-center gap-2 font-mono text-xs font-bold tracking-[0.25em] text-iste-yellow">
-              <SparkIcon size={14} color={palette.yellow} /> {chapter.short} · {chapter.term}
+            <p className="mb-4 flex items-center gap-2 font-mono text-xs font-bold tracking-[0.22em] text-iste-orange">
+              <SparkIcon size={13} color={palette.orange} /> {chapter.short} · {chapter.term}
             </p>
             <h2 className="display-md max-w-md text-white">
-              Let’s build something <span className="serif-italic text-iste-yellow">loud.</span>
+              Let’s build something <span className="serif-italic text-iste-orange">loud.</span>
             </h2>
-            <p className="mt-4 max-w-sm text-white/85">{chapter.tagline}</p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-300">
+              {chapter.tagline}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2.5">
               <ExternalChip href={chapter.instagramUrl} icon={Instagram}>
                 Instagram · {chapter.instagram}
               </ExternalChip>
               <ExternalChip href={`mailto:${chapter.email}`} icon={Mail}>
                 {chapter.email}
               </ExternalChip>
-              <ExternalChip href="https://www.tcetmumbai.in/" icon={Globe}>
+              <ExternalChip href={chapter.collegeUrl} icon={Globe}>
                 TCET Website
               </ExternalChip>
             </div>
@@ -107,8 +108,10 @@ export default function Footer() {
 
           {/* Quick links */}
           <nav className="md:col-span-3" aria-label="Footer">
-            <p className="mb-4 font-mono text-xs font-bold tracking-[0.25em] text-iste-yellow">PAGES</p>
-            <ul className="flex flex-col gap-2">
+            <p className="mb-4 font-mono text-xs font-bold tracking-[0.22em] text-slate-400">
+              NAVIGATION
+            </p>
+            <ul className="flex flex-col gap-2.5">
               {navLinks.map((l) => (
                 <li key={l.to}>
                   <FooterLink to={l.to}>{l.label}</FooterLink>
@@ -117,16 +120,20 @@ export default function Footer() {
             </ul>
           </nav>
 
-          {/* Address + CTA */}
+          {/* Address + Back to top */}
           <div className="md:col-span-4">
-            <p className="mb-4 font-mono text-xs font-bold tracking-[0.25em] text-iste-yellow">FIND US</p>
-            <address className="rounded-[1.5rem] border-2 border-iste-ink bg-white p-5 not-italic text-iste-ink shadow-hard">
-              <p className="font-display text-lg font-bold leading-snug">{chapter.college}</p>
-              <p className="mt-1 text-sm text-iste-body">{chapter.address}</p>
+            <p className="mb-4 font-mono text-xs font-bold tracking-[0.22em] text-slate-400">
+              CAMPUS CHAPTER
+            </p>
+            <address className="rounded-2xl border border-white/12 bg-white/5 p-5 not-italic backdrop-blur-xs">
+              <p className="font-display text-lg font-bold leading-snug text-white">
+                {chapter.college}
+              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{chapter.address}</p>
             </address>
-            <div className="mt-6 flex flex-wrap items-center gap-4">
-              <MagneticButton to="/portal" variant="yellow" size="md">
-                Join ₹{chapter.feeINR} <ArrowUpRight size={18} />
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <MagneticButton to="/portal" variant="orange" size="sm">
+                Member Portal <ArrowUpRight size={15} />
               </MagneticButton>
               <MagneticButton onClick={backToTop} variant="white" size="sm" cursor="click" cursorLabel="UP ↑">
                 Back to top ↑
@@ -136,21 +143,16 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Piano-key watermark */}
+      {/* Interactive TCET × ISTE watermark (NO "PLAY" cursor label!) */}
       <div
-        className="mt-10 select-none overflow-x-clip px-2 pt-14 text-center md:mt-14"
+        className="mt-10 select-none overflow-x-clip px-2 pt-12 text-center md:mt-14"
         onPointerLeave={releaseSoon}
-        {...keysBind}
-        onPointerEnter={(e) => {
-          keysBind.onPointerEnter(e);
-          window.clearTimeout(releaseTimer.current);
-        }}
         aria-label="TCET × ISTE"
         role="img"
       >
         <div
-          className="flex justify-center whitespace-nowrap font-display font-extrabold leading-[0.8]"
-          style={{ fontSize: 'clamp(3rem, 15.2vw, 17rem)', letterSpacing: '-0.05em' }}
+          className="flex justify-center whitespace-nowrap font-display font-extrabold leading-[0.82]"
+          style={{ fontSize: 'clamp(3rem, 15vw, 16.5rem)', letterSpacing: '-0.05em' }}
           aria-hidden="true"
         >
           {LETTERS.map((ch, i) => (
@@ -161,12 +163,10 @@ export default function Footer() {
               onPointerUp={releaseSoon}
               animate={{
                 y: lift(i, active),
-                color: active === i ? '#FFFFFF' : ch === '×' ? palette.orange : palette.yellow,
-                rotate: active === i ? (i % 2 === 0 ? -4 : 4) : 0,
+                color: active === i ? '#FFFFFF' : ch === '×' ? palette.orange : 'rgba(255,255,255,0.16)',
               }}
-              transition={{ type: 'spring', stiffness: 420, damping: 13, mass: 0.6 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 18, mass: 0.6 }}
               className="inline-block pb-[0.06em]"
-              style={{ textShadow: '0.035em 0.035em 0 #0B1248' }}
             >
               {ch}
             </motion.span>
@@ -174,10 +174,11 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t-2 border-iste-ink bg-iste-ink px-5 py-4 md:px-8">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 font-mono text-xs font-bold text-iste-canvas/80">
+      <div className="border-t border-white/10 bg-[#070E28] px-5 py-4 md:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 font-mono text-xs text-slate-300">
           <span>© {chapter.term} {chapter.name}</span>
-          <span>{chapter.location} · {chapter.society}</span>
+          <span className="font-semibold text-white">{chapter.builderCredit}</span>
+          <span className="text-slate-400">{chapter.location}</span>
         </div>
       </div>
     </footer>

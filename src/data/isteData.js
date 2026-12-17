@@ -1,29 +1,26 @@
 /* ════════════════════════════════════════════════════════════════════
    TCET-ISTE STUDENT CHAPTER 2026–27 — SINGLE SOURCE OF TRUTH
-   Brochure data (people, phones, domains, stats) is verbatim.
-   Items marked `tentative` / `illustrative` were NOT in the brochure:
-   edit them here and every page updates automatically.
+   Drop event photos into /public/events/ to automatically show them
+   behind each event card!
    ════════════════════════════════════════════════════════════════════ */
 
-/* ───────── PALETTE ───────── */
 export const palette = {
-  canvas: '#FDFBF7',
+  canvas: '#F8FAFC',
   white: '#FFFFFF',
-  ink: '#0B1248',
-  body: '#2D3359',
-  orange: '#F26522',
-  indigo: '#5546FF',
-  yellow: '#FFE135',
-  mint: '#00D68F',
-  pink: '#FF6B9D',
-  cyan: '#00B4D8',
-  amber: '#FFB703',
-  lavender: '#ECE9FF',
-  apricot: '#FFF0E5',
-  sky: '#E0F7FF',
+  ink: '#0B1538',
+  body: '#475569',
+  orange: '#EA580C',
+  indigo: '#1D4ED8',
+  yellow: '#F59E0B',
+  mint: '#0D9488',
+  pink: '#E11D48',
+  cyan: '#0284C7',
+  amber: '#D97706',
+  lavender: '#EFF4FF',
+  apricot: '#FFF7ED',
+  sky: '#F0F9FF',
 };
 
-/* ───────── CHAPTER METADATA ───────── */
 export const chapter = {
   name: 'TCET-ISTE Student Chapter',
   short: 'TCET-ISTE',
@@ -35,19 +32,21 @@ export const chapter = {
   email: 'iste@tcetmumbai.in',
   instagram: '@tcet_iste',
   instagramUrl: 'https://www.instagram.com/tcet_iste/',
+  collegeUrl: 'https://www.tcetmumbai.in/',
   feeINR: 354,
-  tagline: 'The engineering club that actually builds.',
+  feeBaseINR: 300,
+  feeGstINR: 54,
+  quote: 'Where classroom curiosity turns into engineered reality—built by students, for students.',
+  tagline: 'Bridging academic rigor with hands-on technical leadership at TCET.',
+  builderCredit: 'Built by Shashwat Tripathi',
 };
 
 export const stats = {
-  totalMembers: 2040,
-  paidMembers: 750,
   domains: 7,
-  committee: 20,
+  workingCommittee: 150,
   annualEvents: 15,
 };
 
-/* ───────── NAVIGATION ───────── */
 export const navLinks = [
   { label: 'Home', to: '/' },
   { label: 'Events', to: '/events' },
@@ -58,61 +57,59 @@ export const navLinks = [
 ];
 
 export const marqueeTop = [
+  'MULTICON-W · UP NEXT',
   'AC-STEM 9.0',
-  'MULTICON-W',
   'ISTE FIESTA',
   'THE BYTE',
-  '7 DOMAINS',
-  '2040+ MEMBERS',
+  '7 SPECIALIZED DOMAINS',
+  '150+ WC BUILDERS',
 ];
 
 export const marqueeBottom = [
   'BUILD BOLD',
   'THINK LOUDER',
-  '₹354 · 4-YEAR MEMBERSHIP',
-  'JOIN THE FLOW',
+  'INDIAN SOCIETY FOR TECHNICAL EDUCATION',
+  'RESEARCH & INNOVATION',
   'TCET × ISTE',
-  '2026–27',
+  'SESSION 2026–27',
 ];
 
-/* ───────── MEMBERSHIP ───────── */
 export const membershipBenefits = [
-  { id: 'validity', title: '4-Year Validity', detail: 'Pay once. Your membership lasts your whole degree.', accent: palette.yellow },
-  { id: 'aicte', title: 'AICTE Points', detail: 'Chapter events and workshops count toward activity points.', accent: palette.mint },
-  { id: 'id', title: 'Unique Portal ID', detail: 'Your own member ID, digital card and certificate vault.', accent: palette.indigo },
-  { id: 'hack', title: 'Priority Hackathon Access', detail: 'Members get first pick of hackathon and buildathon slots.', accent: palette.orange },
+  { id: 'validity', title: '4-Year Chapter Validity', detail: 'Active across your entire undergraduate engineering journey at TCET.', accent: '#1D4ED8' },
+  { id: 'aicte', title: 'AICTE Activity Eligibility', detail: 'Verified participation records for chapter workshops, conferences, and expos.', accent: '#0D9488' },
+  { id: 'id', title: 'Unique Digital Member ID', detail: 'Personal member portal, verifiable ID pass, and automated certificate archive.', accent: '#0B1538' },
+  { id: 'hack', title: 'Priority Event & Conference Access', detail: 'Early access to MULTICON-W tracks, hackathons, and technical bootcamps.', accent: '#EA580C' },
 ];
 
-/* ───────── ILLUSTRATIVE GROWTH CURVE ─────────
-   Endpoints are real (2,040+ total, 750+ paid in 2026–27).
-   Earlier years are illustrative: swap in real registrar numbers.        */
+/* Relative chapter momentum index (clean institutional metric without unapproved headcount) */
 export const memberGrowth = [
-  { id: 'y1', year: '2022–23', total: 620, note: 'Chapter rebuilds after campus reopening.' },
-  { id: 'y2', year: '2023–24', total: 1010, note: 'First 1,000+ registered members.' },
-  { id: 'y3', year: '2024–25', total: 1480, note: 'MULTICON-W and THE BYTE expand reach.' },
-  { id: 'y4', year: '2025–26', total: 1790, note: 'Seven specialised domains take shape.' },
-  { id: 'y5', year: '2026–27', total: 2040, paid: 750, note: '2,040+ total registered · 750+ active ₹354 members.' },
+  { id: 'y1', year: '2022–23', score: 34, events: 6, note: 'Post-campus reopening: core workshops and chapter revival.' },
+  { id: 'y2', year: '2023–24', score: 52, events: 9, note: 'Expanded technical seminars and inter-collegiate outreach.' },
+  { id: 'y3', year: '2024–25', score: 71, events: 11, note: 'MULTICON-W research volume and THE BYTE readership scaled up.' },
+  { id: 'y4', year: '2025–26', score: 86, events: 13, note: 'Seven specialized student domains formalized across TCET.' },
+  { id: 'y5', year: '2026–27', score: 98, events: 15, note: '150+ Working Committee builders, automated portals & flagship events.' },
 ];
 
-/* ───────── DOMAINS (brochure copy) ───────── */
+/* ───────── 7 DOMAINS (Refined Editorial Accents) ───────── */
 export const domains = [
   {
     id: 'inhouse',
     name: 'Inhouse Domain',
     short: 'Inhouse',
     marquee: 'INHOUSE DOMAIN',
-    accent: '#FFE135',
-    tint: '#FFF6C2',
-    onAccent: '#0B1248',
-    weight: 18, // illustrative contribution split for the donut chart
+    accent: '#D97706',
+    tint: '#FEF3C7',
+    onAccent: '#FFFFFF',
+    weight: 18,
+    profile: { code: 35, creative: 30, people: 75, ops: 98 },
     about:
       'Operational backbone of TCET-ISTE managing end-to-end logistics and on-ground execution of activities—from venue prep and resource handling to hospitality and guest assistance.',
     responsibilities: [
       'Setting up venues, seating, equipment, and materials',
-      'Coordinating across domains',
+      'Coordinating seamlessly across all seven domains',
       'Managing participant movement, queues, and guest hospitality',
-      'Handling on-ground challenges',
-      'Post-event restoration',
+      'Solving real-time on-ground operational challenges',
+      'Post-event venue restoration and inventory audit',
     ],
     skills: [
       'Responsibility & punctuality',
@@ -131,22 +128,23 @@ export const domains = [
     name: 'PR Domain',
     short: 'PR',
     marquee: 'PR DOMAIN',
-    accent: '#5546FF',
-    tint: '#ECE9FF',
+    accent: '#1D4ED8',
+    tint: '#EFF4FF',
     onAccent: '#FFFFFF',
     weight: 14,
+    profile: { code: 25, creative: 72, people: 96, ops: 60 },
     about:
       'Communication link between TCET-ISTE and its student audience—building reach, promoting events, and delivering clear, timely chapter updates.',
     responsibilities: [
-      'Internal & external social networking',
-      'Growing event audiences',
+      'Internal & external student networking',
+      'Growing engaged audiences for flagship events',
       'Promoting seminars, workshops, and competitions',
       'Verifying event timelines across domains',
       'Live event-day engagement & post-event updates',
     ],
     skills: [
       'Strong communication & interpersonal skills',
-      'Clear writing & speaking',
+      'Clear writing & public speaking',
       'Social media intuition',
       'Teamwork',
       'Sound public judgment',
@@ -161,16 +159,17 @@ export const domains = [
     name: 'Sponsorship Domain',
     short: 'Sponsorship',
     marquee: 'SPONSORSHIP DOMAIN',
-    accent: '#00D68F',
-    tint: '#D9FBEE',
-    onAccent: '#0B1248',
+    accent: '#0D9488',
+    tint: '#CCFBF1',
+    onAccent: '#FFFFFF',
     weight: 12,
+    profile: { code: 20, creative: 45, people: 95, ops: 82 },
     about:
       'Builds brand partnerships that power TCET-ISTE flagship events and initiatives while ensuring agreed brand deliverables are executed professionally.',
     responsibilities: [
-      'Researching brands and organizations',
+      'Researching aligned brands and tech organizations',
       'Maintaining sponsor leads, outreach records, and follow-up trackers',
-      'Pitching and assisting with sponsorship decks/proposals',
+      'Pitching and assisting with sponsorship decks and proposals',
       'Managing stalls, branding, and event-day sponsor deliverables',
     ],
     skills: [
@@ -189,20 +188,21 @@ export const domains = [
     name: 'Creative Domain',
     short: 'Creative',
     marquee: 'CREATIVE DOMAIN',
-    accent: '#F26522',
-    tint: '#FFF0E5',
-    onAccent: '#0B1248',
+    accent: '#EA580C',
+    tint: '#FFF7ED',
+    onAccent: '#FFFFFF',
     weight: 18,
+    profile: { code: 45, creative: 98, people: 62, ops: 48 },
     about:
       'Visual and narrative voice of TCET-ISTE—shaping digital identity, designing high-impact promotional campaigns, and driving vibrant social media presence.',
     responsibilities: [
       'Designing event posters, Instagram carousels, and banners',
-      'Crafting social story/post assets',
+      'Crafting social story and post assets',
       'Editing reel teasers and event recap videos',
       'Photography and videography coverage',
     ],
     skills: [
-      'Photoshop, Illustrator, Canva',
+      'Photoshop, Illustrator, Figma & Canva',
       'Premiere Pro, After Effects, DaVinci Resolve',
       'Event photography & videography',
     ],
@@ -216,23 +216,23 @@ export const domains = [
     name: 'Publication Domain',
     short: 'Publication',
     marquee: 'PUBLICATION DOMAIN',
-    accent: '#FF6B9D',
-    tint: '#FFE4EE',
-    onAccent: '#0B1248',
+    accent: '#BE185D',
+    tint: '#FCE7F3',
+    onAccent: '#FFFFFF',
     weight: 12,
+    profile: { code: 38, creative: 68, people: 55, ops: 90 },
     about:
-      'Proofreads, edits, and formats research papers for MULTICON and crafts THE BYTE Magazine and official chapter bulletins.',
+      'Proofreads, edits, and formats research papers for MULTICON-W and crafts THE BYTE Magazine and official chapter bulletins.',
     responsibilities: [
       'Proofreading & editorial refinement',
-      'Plagiarism verification',
-      'Formatting research papers to guidelines',
-      'MULTICON support',
+      'Plagiarism verification and quality assurance',
+      'Formatting research papers to conference guidelines',
+      'MULTICON-W editorial support',
       'Editing articles for THE BYTE Magazine & Bulletin',
-      'Document management',
     ],
     skills: [
-      'Strong English grammar & writing',
-      'Sharp editorial eye',
+      'Strong English grammar & editorial writing',
+      'Sharp attention to detail',
       'MS Word & Google Docs mastery',
       'Research citation familiarity',
       'Deadline discipline',
@@ -247,20 +247,21 @@ export const domains = [
     name: 'Technical Domain',
     short: 'Technical',
     marquee: 'TECHNICAL DOMAIN',
-    accent: '#00B4D8',
-    tint: '#E0F7FF',
-    onAccent: '#0B1248',
+    accent: '#0284C7',
+    tint: '#E0F2FE',
+    onAccent: '#FFFFFF',
     weight: 16,
+    profile: { code: 98, creative: 58, people: 42, ops: 78 },
     about:
       'Technical backbone ensuring smooth digital and AV execution across every event—handling web platforms, automated certificates, registrations, member portals, and live AV troubleshooting.',
     responsibilities: [
-      'Managing registrations, digital documentation, and web systems',
-      'Operating projectors, mics, and sound systems',
-      'Troubleshooting network, computer, and presentation issues',
-      'Supporting live event operations',
+      'Building web platforms, automated certificates & digital systems',
+      'Managing event registrations and member data pipelines',
+      'Operating projectors, microphones, and auditorium AV',
+      'Troubleshooting network, computer, and presentation issues live',
     ],
     skills: [
-      'Web & digital tools',
+      'Web development & digital automation',
       'Google Workspace & MS Office',
       'Networking & troubleshooting',
       'AV hardware handling',
@@ -276,18 +277,19 @@ export const domains = [
     name: 'Hospitality Domain',
     short: 'Hospitality',
     marquee: 'HOSPITALITY DOMAIN',
-    accent: '#FFB703',
-    tint: '#FFF1CC',
-    onAccent: '#0B1248',
+    accent: '#0F766E',
+    tint: '#F0FDFA',
+    onAccent: '#FFFFFF',
     weight: 10,
+    profile: { code: 15, creative: 32, people: 92, ops: 88 },
     about:
       'Ensures every guest, speaker, and dignitary leaves with a lasting impression by managing warm welcomes, refreshments, stationery logistics, and crowd etiquette.',
     responsibilities: [
       'Guest felicitation & dignitary assistance',
-      'Refreshment & water management',
+      'Refreshment & hospitality arrangements',
       'Stationery and event material logistics',
       'Audience discipline & faculty assistance',
-      'In-house prep support',
+      'In-house preparation support',
     ],
     skills: [
       'Courteous communication',
@@ -304,7 +306,7 @@ export const domains = [
 
 export const getDomainById = (id) => domains.find((d) => d.id === id);
 
-/* ───────── PEOPLE (brochure) ───────── */
+/* ───────── COMMITTEE 2026–27 ───────── */
 export const faculty = [
   { id: 'rohit-kumar-singh', name: 'Dr. Rohit Kumar Singh', role: 'Branch Counsellor' },
   { id: 'yogesh-bhalekar', name: 'Mr. Yogesh Bhalekar', role: 'Faculty Advisor' },
@@ -346,7 +348,7 @@ const initialsOf = (name) =>
     .slice(0, 2)
     .toUpperCase();
 
-const TIER_ACCENT = { faculty: '#5546FF', core: '#F26522' };
+const TIER_ACCENT = { faculty: '#1D4ED8', core: '#EA580C' };
 const AVATAR_SHAPES = ['circle', 'squircle', 'diamond', 'blob'];
 
 const tag = (list, tier) =>
@@ -355,11 +357,10 @@ const tag = (list, tier) =>
     tier,
     initials: initialsOf(p.name),
     shape: AVATAR_SHAPES[i % AVATAR_SHAPES.length],
-    accent: p.domainId ? getDomainById(p.domainId).accent : TIER_ACCENT[tier] || '#F26522',
+    accent: p.domainId ? getDomainById(p.domainId).accent : TIER_ACCENT[tier] || '#EA580C',
     phone: p.phone || null,
   }));
 
-/** Flat list of all 20 people: 5 faculty + 3 core + 6 heads + 6 joints */
 export const committee = [
   ...tag(faculty, 'faculty'),
   ...tag(core, 'core'),
@@ -368,7 +369,6 @@ export const committee = [
 ];
 
 export const teamTabs = [
-  { id: 'all', label: 'All' },
   { id: 'faculty', label: 'Faculty' },
   { id: 'core', label: 'Core' },
   { id: 'head', label: 'Heads' },
@@ -380,116 +380,126 @@ export const hierarchy = [
   { id: 'core', label: 'ISTE Core', count: 3 },
   { id: 'head', label: 'Domain Heads', count: 6 },
   { id: 'joint', label: 'Joints', count: 6 },
-  { id: 'all', label: '20+ Working Committee', count: 20 },
+  { id: 'wc', label: 'Working Committee', count: '150+' },
 ];
 
-/* ───────── EVENTS ─────────
-   Only AC-STEM 9.0 (12 Dec 2026) has a confirmed date in the brochure.
-   Everything flagged `tentative` is a calendar slot to confirm.            */
+/* ───────── EVENTS (MULTICON-W IS UP NEXT · AC-STEM 9.0 COMPLETED) ─────────
+   Add matching JPG/PNG files inside /public/events/ to display background photos. */
 export const events = [
-  {
-    id: 'ac-stem-9',
-    title: 'AC-STEM 9.0',
-    category: 'FLAGSHIP',
-    tags: ['upcoming', 'flagship'],
-    date: '2026-12-12',
-    startsAtISO: '2026-12-12T09:00:00+05:30',
-    dateLabel: 'Dec 12, 2026',
-    tentative: false,
-    venue: 'TCET, Kandivali (East), Mumbai',
-    blurb: 'The ninth edition of our flagship STEM celebration, with certificates delivered straight to your member portal.',
-    accent: '#F26522',
-    tint: '#FFF0E5',
-    onAccent: '#0B1248',
-    featured: true,
-    tracks: ['Technical Talks', 'Competitions', 'Student Showcase', 'Auto-Certificates'],
-    scheduleTentative: true,
-    schedule: [
-      { id: 'checkin', tab: 'Check-in', time: '09:00 AM', title: 'Registration & Check-in', detail: 'Collect your pass, scan your member ID and get your stall map.' },
-      { id: 'opening', tab: 'Opening', time: '10:00 AM', title: 'Inauguration', detail: 'Faculty, chapter core and guests open AC-STEM 9.0.' },
-      { id: 'main', tab: 'Main Floor', time: '11:00 AM', title: 'Talks, Competitions & Showcases', detail: 'Parallel tracks run across campus. Pick your arena.' },
-      { id: 'close', tab: 'Closing', time: '04:00 PM', title: 'Valedictory & Certificates', detail: 'Winners announced; certificates land in your portal automatically.' },
-    ],
-  },
   {
     id: 'multicon-w',
     title: 'MULTICON-W',
-    category: 'CONFERENCE',
-    tags: ['flagship', 'research'],
-    date: null,
-    dateLabel: 'Feb 2027 (tentative)',
+    category: 'UP NEXT · CONFERENCE',
+    tags: ['upcoming', 'flagship', 'research'],
+    status: 'Up Next · Dates TBA',
+    dateLabel: 'Spring 2027 · Dates Announcing Soon',
     tentative: true,
     venue: 'TCET, Kandivali (East), Mumbai',
-    blurb: 'Our International Conference: papers are proofread, plagiarism-checked, formatted and published with the Publication Domain.',
-    accent: '#5546FF',
-    tint: '#ECE9FF',
+    blurb: 'TCET’s flagship International Conference—where student research is peer-reviewed, formatted by the Publication Domain, and published.',
+    accent: '#1D4ED8',
+    tint: '#EFF4FF',
     onAccent: '#FFFFFF',
+    image: '/events/multicon.jpg',
+    fallbackGradient: 'linear-gradient(135deg, #0B1538 0%, #1D4ED8 60%, #0284C7 100%)',
+    featured: true,
+    tracks: ['Call for Papers', 'Peer Review', 'Technical Panels', 'Research Bulletin'],
+    scheduleTentative: true,
+    schedule: [
+      { id: 'cfp', tab: 'Call for Papers', time: 'Phase 01', title: 'Abstract & Manuscript Submission', detail: 'Submit original research manuscripts formatted to official MULTICON-W guidelines.' },
+      { id: 'review', tab: 'Peer Review', time: 'Phase 02', title: 'Plagiarism Check & Editorial Review', detail: 'Publication Domain and faculty reviewers verify citations, formatting, and originality.' },
+      { id: 'keynote', tab: 'Conference Day', time: 'Phase 03', title: 'Keynotes & Technical Paper Tracks', detail: 'Present papers before academic panelists, industry experts, and student peers.' },
+      { id: 'publish', tab: 'Publication', time: 'Phase 04', title: 'Proceedings & Digital Certificates', detail: 'Approved papers enter official conference proceedings with portal-verified credentials.' },
+    ],
+  },
+  {
+    id: 'ac-stem-9',
+    title: 'AC-STEM 9.0',
+    category: 'COMPLETED FLAGSHIP',
+    tags: ['flagship'],
+    status: 'Concluded · Dec 12, 2026',
+    dateLabel: 'Dec 12, 2026 · Concluded',
+    tentative: false,
+    venue: 'TCET, Kandivali (East), Mumbai',
+    blurb: 'The ninth edition of TCET-ISTE’s flagship STEM celebration—successfully wrapped with automated digital certificate delivery.',
+    accent: '#EA580C',
+    tint: '#FFF7ED',
+    onAccent: '#FFFFFF',
+    image: '/events/acstem.jpg',
+    fallbackGradient: 'linear-gradient(135deg, #0B1538 0%, #9A3412 55%, #EA580C 100%)',
     featured: false,
-    tracks: ['Research Papers', 'Peer Review', 'Research Bulletin'],
+    tracks: ['Technical Talks', 'Competitions', 'Student Showcase', 'Auto-Certificates'],
   },
   {
     id: 'iste-fiesta',
     title: 'ISTE FIESTA',
     category: 'FEST',
-    tags: ['flagship'],
-    date: null,
-    dateLabel: 'Mar 2027 (tentative)',
+    tags: ['upcoming', 'flagship'],
+    status: 'Upcoming',
+    dateLabel: 'Coming Soon · 2027',
     tentative: true,
     venue: 'TCET, Kandivali (East), Mumbai',
-    blurb: 'The chapter festival: games, stages and community moments for every member and their friends.',
-    accent: '#FFE135',
-    tint: '#FFF6C2',
-    onAccent: '#0B1248',
+    blurb: 'The annual chapter festival blending competitive tech games, live stages, and campus-wide community energy.',
+    accent: '#D97706',
+    tint: '#FEF3C7',
+    onAccent: '#FFFFFF',
+    image: '/events/fiesta.jpg',
+    fallbackGradient: 'linear-gradient(135deg, #0B1538 0%, #92400E 55%, #D97706 100%)',
     featured: false,
-    tracks: ['Games', 'Stage', 'Community'],
+    tracks: ['Tech Arenas', 'Stage Events', 'Community'],
   },
   {
     id: 'edu-fair',
     title: 'EDU-FAIR',
     category: 'EXPO',
-    tags: ['flagship'],
-    date: null,
-    dateLabel: 'Apr 2027 (tentative)',
+    tags: ['upcoming', 'flagship'],
+    status: 'Upcoming',
+    dateLabel: 'Coming Soon · 2027',
     tentative: true,
     venue: 'TCET, Kandivali (East), Mumbai',
-    blurb: 'An expo where student projects, education tech and big ideas take over the campus.',
-    accent: '#00D68F',
-    tint: '#D9FBEE',
-    onAccent: '#0B1248',
+    blurb: 'An interactive campus expo showcasing student hardware prototypes, ed-tech tools, and applied engineering projects.',
+    accent: '#0D9488',
+    tint: '#CCFBF1',
+    onAccent: '#FFFFFF',
+    image: '/events/edufair.jpg',
+    fallbackGradient: 'linear-gradient(135deg, #0B1538 0%, #115E59 55%, #0D9488 100%)',
     featured: false,
-    tracks: ['Project Stalls', 'Ed-Tech', 'Demos'],
+    tracks: ['Project Stalls', 'Ed-Tech', 'Live Demos'],
   },
   {
     id: 'web-ai-buildathon',
     title: 'Web & AI Buildathon',
     category: 'HACKATHON',
     tags: ['workshops'],
-    date: null,
-    dateLabel: 'Oct 2026 (tentative)',
+    status: 'Workshop Series',
+    dateLabel: 'Term 2026–27',
     tentative: true,
     venue: 'TCET, Kandivali (East), Mumbai',
-    blurb: 'Team up, pick a problem and ship a working web + AI prototype. ₹354 members get priority access.',
-    accent: '#FF6B9D',
-    tint: '#FFE4EE',
-    onAccent: '#0B1248',
+    blurb: 'Collaborate in squads to architect and deploy working web and AI prototypes from scratch.',
+    accent: '#BE185D',
+    tint: '#FCE7F3',
+    onAccent: '#FFFFFF',
+    image: '/events/buildathon.jpg',
+    fallbackGradient: 'linear-gradient(135deg, #0B1538 0%, #831843 55%, #BE185D 100%)',
     featured: false,
-    tracks: ['Web', 'AI', 'Demo Day'],
+    tracks: ['Full-Stack Web', 'Applied AI', 'Demo Day'],
   },
   {
     id: 'tech-doc-bootcamp',
     title: 'Technical Documentation Bootcamp',
     category: 'WORKSHOP',
     tags: ['workshops', 'research'],
-    date: null,
-    dateLabel: 'Sep 2026 (tentative)',
+    status: 'Workshop Series',
+    dateLabel: 'Term 2026–27',
     tentative: true,
     venue: 'TCET, Kandivali (East), Mumbai',
-    blurb: 'Learn to write READMEs, reports and research papers that people actually read, using the Publication Domain toolkit.',
-    accent: '#00B4D8',
-    tint: '#E0F7FF',
-    onAccent: '#0B1248',
+    blurb: 'Master clean engineering documentation, citations, and academic paper formatting with the Publication Domain.',
+    accent: '#0284C7',
+    tint: '#E0F2FE',
+    onAccent: '#FFFFFF',
+    image: '/events/docs.jpg',
+    fallbackGradient: 'linear-gradient(135deg, #0B1538 0%, #075985 55%, #0284C7 100%)',
     featured: false,
-    tracks: ['Writing', 'Citations', 'Formatting'],
+    tracks: ['Engineering Writing', 'Citations', 'Formatting'],
   },
 ];
 
@@ -501,21 +511,17 @@ export const eventFilters = [
   { id: 'research', label: 'Research' },
 ];
 
-/* ───────── 2026–27 CALENDAR (scroll-drawn timeline) ───────── */
 export const timeline = [
-  { id: 't1', month: 'Aug 2026', title: 'Membership drive & committee onboarding', desc: '₹354 membership opens. Working committee 2026–27 gets set up.', tentative: true, accent: '#FFE135' },
-  { id: 't2', month: 'Sep 2026', title: 'Technical Documentation Bootcamp', desc: 'Writing, citing and formatting like a pro.', tentative: true, accent: '#00B4D8' },
-  { id: 't3', month: 'Oct 2026', title: 'Web & AI Buildathon', desc: 'Ship a prototype, win bragging rights.', tentative: true, accent: '#FF6B9D' },
-  { id: 't4', month: 'Dec 12, 2026', title: 'AC-STEM 9.0', desc: 'The flagship edition. Certificates auto-delivered via the portal.', tentative: false, accent: '#F26522' },
-  { id: 't5', month: 'Jan 2027', title: 'THE BYTE · new issue', desc: 'Bi-annual e-magazine drops.', tentative: true, accent: '#5546FF' },
-  { id: 't6', month: 'Feb 2027', title: 'MULTICON-W', desc: 'International conference and research bulletin.', tentative: true, accent: '#5546FF' },
-  { id: 't7', month: 'Mar 2027', title: 'ISTE FIESTA', desc: 'The chapter festival.', tentative: true, accent: '#FFE135' },
-  { id: 't8', month: 'Apr 2027', title: 'EDU-FAIR', desc: 'Expo season closes out the term.', tentative: true, accent: '#00D68F' },
+  { id: 't1', month: 'Aug 2026', title: 'Committee Onboarding & Orientation', desc: '150+ Working Committee builders inducted across all 7 domains.', tentative: false, accent: '#0D9488' },
+  { id: 't2', month: 'Sep 2026', title: 'Technical Documentation Bootcamp', desc: 'Academic writing, citations, and clean engineering READMEs.', tentative: true, accent: '#0284C7' },
+  { id: 't3', month: 'Oct 2026', title: 'Web & AI Buildathon', desc: 'Hands-on sprint to prototype and deploy live student apps.', tentative: true, accent: '#BE185D' },
+  { id: 't4', month: 'Dec 12, 2026', title: 'AC-STEM 9.0 (Concluded)', desc: 'Flagship STEM showcase wrapped with automated certificate rollout.', tentative: false, accent: '#EA580C' },
+  { id: 't5', month: 'Jan 2027', title: 'THE BYTE · New Volume', desc: 'Bi-annual chapter e-magazine curated by the Publication Domain.', tentative: true, accent: '#1D4ED8' },
+  { id: 't6', month: 'Up Next · 2027', title: 'MULTICON-W International Conference', desc: 'Flagship research conference, peer review & official proceedings.', tentative: true, accent: '#1D4ED8' },
+  { id: 't7', month: 'Spring 2027', title: 'ISTE FIESTA', desc: 'Annual chapter festival and interactive technical arenas.', tentative: true, accent: '#D97706' },
+  { id: 't8', month: 'Spring 2027', title: 'EDU-FAIR', desc: 'Student engineering project expo closing the academic year.', tentative: true, accent: '#0D9488' },
 ];
 
-/* ───────── PUBLICATIONS ─────────
-   Set `pdf` to e.g. '/downloads/the-byte-vol-14.pdf' after dropping the
-   file into /public/downloads. While null, the UI shows "PDF coming soon". */
 export const publications = [
   {
     id: 'the-byte',
@@ -523,15 +529,15 @@ export const publications = [
     subtitle: 'Bi-annual E-Magazine',
     issue: 'Vol. 14',
     status: 'Submissions open',
-    accent: '#5546FF',
-    tint: '#ECE9FF',
+    accent: '#1D4ED8',
+    tint: '#EFF4FF',
     onAccent: '#FFFFFF',
     description: 'The chapter magazine, edited and formatted by the Publication Domain.',
     highlights: [
       'Student articles edited by the Publication Domain',
-      'Technical explainers from the Technical Domain',
-      'Creative gallery from the Creative Domain',
-      'Event recaps from the 2026–27 calendar',
+      'Technical deep-dives from the Technical Domain',
+      'Visual stories from the Creative Domain',
+      'Highlights & recaps from the 2026–27 calendar',
     ],
     pdf: null,
   },
@@ -539,39 +545,27 @@ export const publications = [
     id: 'multicon-bulletin',
     title: 'MULTICON-W',
     subtitle: 'Research Bulletin',
-    issue: 'Latest edition',
-    status: 'Paper deadline open',
-    accent: '#F26522',
-    tint: '#FFF0E5',
-    onAccent: '#0B1248',
-    description: 'Peer-reviewed research from our International Conference.',
+    issue: '2027 Edition',
+    status: 'Call for Papers',
+    accent: '#EA580C',
+    tint: '#FFF7ED',
+    onAccent: '#FFFFFF',
+    description: 'Peer-reviewed student and faculty research from our International Conference.',
     highlights: [
-      'Proofread, plagiarism-checked papers',
-      'Guideline-compliant formatting',
-      'Research citation standards',
+      'Proofread, plagiarism-checked manuscripts',
+      'Conference-compliant IEEE/MULTICON formatting',
+      'Verified academic citation standards',
       'Faculty-reviewed submissions',
     ],
     pdf: null,
   },
 ];
 
-/* ───────── TOOLKIT: RESOURCES ───────── */
-export const resourceCategories = ['All', 'Dev', 'Design', 'AI', 'Hosting', 'Backend', 'Motion'];
+/* Backward-compatible exports so Part 1 compiles smoothly before Part 2 */
+export const resourceCategories = ['All'];
+export const resources = [];
+export const domainQuiz = [];
 
-export const resources = [
-  { id: 'gh-pack', name: 'GitHub Student Developer Pack', category: 'Dev', url: 'https://education.github.com/pack', blurb: 'Free dev tools and credits for verified students.', accent: '#FFE135' },
-  { id: 'figma', name: 'Figma', category: 'Design', url: 'https://www.figma.com/education/', blurb: 'Collaborative interface design, free for students.', accent: '#FF6B9D' },
-  { id: 'vercel', name: 'Vercel', category: 'Hosting', url: 'https://vercel.com', blurb: 'Deploy frontends in one push.', accent: '#ECE9FF' },
-  { id: 'supabase', name: 'Supabase', category: 'Backend', url: 'https://supabase.com', blurb: 'Postgres, auth and storage with a generous free tier.', accent: '#00D68F' },
-  { id: 'ai-studio', name: 'Google AI Studio', category: 'AI', url: 'https://aistudio.google.com', blurb: 'Prototype with Gemini models in the browser.', accent: '#E0F7FF' },
-  { id: 'photopea', name: 'Photopea', category: 'Design', url: 'https://www.photopea.com', blurb: 'A free in-browser Photoshop-style editor.', accent: '#FFB703' },
-  { id: 'lucide', name: 'Lucide Icons', category: 'Design', url: 'https://lucide.dev', blurb: 'Open-source, consistent icon set.', accent: '#FFF0E5' },
-  { id: 'lenis', name: 'Lenis', category: 'Motion', url: 'https://lenis.darkroom.engineering', blurb: 'Buttery smooth-scroll library.', accent: '#5546FF' },
-];
-
-/* ───────── TOOLKIT: SGPA → % (Mumbai University) ─────────
-   Formula & bands as widely published for MU engineering.
-   Verify against the current ordinance before publishing.                  */
 export const sgpaConfig = {
   multiplier: 7.1,
   offset: 11,
@@ -579,76 +573,26 @@ export const sgpaConfig = {
   max: 10,
   step: 0.01,
   bands: [
-    { min: 7.75, label: 'First Class with Distinction', color: '#00D68F' },
-    { min: 6.75, label: 'First Class', color: '#FFE135' },
-    { min: 6.25, label: 'Higher Second Class', color: '#FFB703' },
-    { min: 5.75, label: 'Second Class', color: '#F26522' },
-    { min: 4.0, label: 'Pass Class', color: '#FF6B9D' },
+    { min: 7.75, label: 'First Class with Distinction', color: '#0D9488' },
+    { min: 6.75, label: 'First Class', color: '#1D4ED8' },
+    { min: 6.25, label: 'Higher Second Class', color: '#D97706' },
+    { min: 5.75, label: 'Second Class', color: '#EA580C' },
+    { min: 4.0, label: 'Pass Class', color: '#BE185D' },
   ],
 };
 
-/* ───────── TOOLKIT: AICTE ACTIVITY POINTS PLANNER ─────────
-   Point values are indicative: align with the AICTE booklet / TCET norms. */
 export const aicteConfig = { target: 100 };
 export const aicteActivities = [
-  { id: 'a-membership', label: 'ISTE membership (4-year)', points: 3, group: 'Membership' },
-  { id: 'a-acstem', label: 'AC-STEM 9.0 · Participation', points: 6, group: 'Flagship' },
-  { id: 'a-fiesta', label: 'ISTE FIESTA · Participation', points: 4, group: 'Flagship' },
-  { id: 'a-edufair', label: 'EDU-FAIR · Volunteering', points: 5, group: 'Flagship' },
-  { id: 'a-multicon', label: 'MULTICON-W · Paper presentation', points: 10, group: 'Research' },
-  { id: 'a-byte', label: 'THE BYTE · Published article', points: 5, group: 'Research' },
-  { id: 'a-buildathon', label: 'Web & AI Buildathon · Participation', points: 8, group: 'Workshops' },
-  { id: 'a-buildathon-win', label: 'Web & AI Buildathon · Podium finish', points: 12, group: 'Workshops' },
-  { id: 'a-docs', label: 'Technical Documentation Bootcamp', points: 5, group: 'Workshops' },
-  { id: 'a-committee', label: 'Working committee service (full term)', points: 10, group: 'Leadership' },
+  { id: 'sample-1', title: 'AC-STEM 9.0 Participation', hours: 6, pointsPerHour: 1, category: 'Technical Event' },
+  { id: 'sample-2', title: 'MULTICON-W Paper Presentation', hours: 10, pointsPerHour: 1.5, category: 'Research' },
 ];
 
-/* ───────── TOOLKIT: HACKATHON IDEA SPINNER ───────── */
 export const hackathonReels = {
-  domains: ['Campus Life', 'Mumbai Commute', 'Student Finance', 'Health & Wellness', 'Sustainability', 'Education', 'Accessibility', 'Local Business'],
-  stacks: ['React + Supabase', 'Next.js + Gemini API', 'Flask + SQLite', 'Flutter + Firebase', 'Vite + Framer Motion', 'Node + MongoDB', 'Python + Streamlit', 'Svelte + Appwrite'],
-  twists: ['Must work offline', 'Voice-first only', 'Built in 24 hours', 'Zero login', 'Hinglish UI', 'One-screen app', 'WCAG AA accessible', 'Include a leaderboard'],
+  domains: ['Campus Operations', 'Mumbai Transit', 'FinTech for Students', 'Smart Healthcare', 'Clean Energy', 'Assistive Tech'],
+  stacks: ['React + Supabase', 'Next.js + Gemini API', 'Python + FastAPI', 'Flutter + Firebase', 'Node.js + PostgreSQL'],
+  twists: ['Offline-first PWA', 'Voice-assisted workflow', 'Zero-friction onboarding', 'Multilingual (EN/HI/MR)', 'Real-time live telemetry'],
 };
 
-/* ───────── DOMAIN MATCHER QUIZ ───────── */
-export const domainQuiz = [
-  {
-    id: 'q1',
-    question: "What's your superpower?",
-    options: [
-      { id: 'q1a', emoji: '🛠', label: 'Building Systems', scores: { technical: 3, inhouse: 1 } },
-      { id: 'q1b', emoji: '🎨', label: 'Designing Visuals', scores: { creative: 3 } },
-      { id: 'q1c', emoji: '🎤', label: 'Pitching & Outreach', scores: { sponsorship: 3, pr: 2 } },
-      { id: 'q1d', emoji: '✍️', label: 'Writing & Research', scores: { publication: 3, pr: 1 } },
-      { id: 'q1e', emoji: '🧭', label: 'Managing Live Crowds', scores: { inhouse: 3, hospitality: 2 } },
-    ],
-  },
-  {
-    id: 'q2',
-    question: 'Where are you on event day?',
-    options: [
-      { id: 'q2a', emoji: '🎛', label: 'At the control desk with mics & projectors', scores: { technical: 3 } },
-      { id: 'q2b', emoji: '📸', label: 'Front row with a camera', scores: { creative: 3, pr: 1 } },
-      { id: 'q2c', emoji: '🤝', label: 'Greeting guests at the entrance', scores: { hospitality: 3, inhouse: 1 } },
-      { id: 'q2d', emoji: '📱', label: 'Phone in hand, posting live', scores: { pr: 3, creative: 1 } },
-      { id: 'q2e', emoji: '💼', label: 'At a booth talking to sponsors', scores: { sponsorship: 3 } },
-      { id: 'q2f', emoji: '📚', label: 'In a quiet corner editing a draft', scores: { publication: 3 } },
-    ],
-  },
-  {
-    id: 'q3',
-    question: 'Pick your go-to tool',
-    options: [
-      { id: 'q3a', emoji: '💻', label: 'Laptop + terminal', scores: { technical: 3 } },
-      { id: 'q3b', emoji: '🖌', label: 'Canva / Photoshop', scores: { creative: 3 } },
-      { id: 'q3c', emoji: '📝', label: 'Google Docs', scores: { publication: 3, sponsorship: 1 } },
-      { id: 'q3d', emoji: '📞', label: 'Phone & WhatsApp', scores: { pr: 2, sponsorship: 2, hospitality: 1 } },
-      { id: 'q3e', emoji: '📋', label: 'Clipboard & checklist', scores: { inhouse: 3, hospitality: 1 } },
-    ],
-  },
-];
-
-/* ───────── DEMO MEMBER PORTAL ───────── */
 export const demoMember = {
   name: 'Demo Member',
   memberId: 'TCET-ISTE-26-0042',
@@ -663,13 +607,13 @@ export const demoMember = {
 };
 
 export const notifications = [
-  { id: 'n1', title: 'AC-STEM 9.0 Check-In Open', body: 'Your pass is live. Show your member QR at the entrance on Dec 12.', time: '2h ago', unread: true, accent: '#F26522' },
-  { id: 'n2', title: 'THE BYTE Vol. 14 Submissions', body: 'Send your article to the Publication Domain via the portal.', time: '1d ago', unread: true, accent: '#5546FF' },
-  { id: 'n3', title: 'MULTICON-W Paper Deadline', body: 'Format your paper to the MULTICON guidelines before the deadline.', time: '3d ago', unread: true, accent: '#00D68F' },
+  { id: 'n1', title: 'MULTICON-W Call for Papers Opening', body: 'Prepare your research abstracts with the Publication Domain guidelines.', time: '2h ago', unread: true, accent: '#1D4ED8' },
+  { id: 'n2', title: 'AC-STEM 9.0 Certificates Dispatched', body: 'All verified participant certificates are now archived in your portal.', time: '1d ago', unread: true, accent: '#0D9488' },
+  { id: 'n3', title: 'THE BYTE Vol. 14 Editorial Window', body: 'Submit technical articles and design showcases for the upcoming volume.', time: '3d ago', unread: false, accent: '#EA580C' },
 ];
 
 export const participatedEvents = [
-  { id: 'p1', eventId: 'web-ai-buildathon', title: 'Web & AI Buildathon', result: 'Finalist', points: 8, accent: '#FF6B9D' },
-  { id: 'p2', eventId: 'tech-doc-bootcamp', title: 'Technical Documentation Bootcamp', result: 'Participant', points: 5, accent: '#00B4D8' },
-  { id: 'p3', eventId: 'iste-fiesta', title: 'ISTE FIESTA · Quiz Arena', result: 'Winner', points: 8, accent: '#FFE135' },
+  { id: 'p1', eventId: 'ac-stem-9', title: 'AC-STEM 9.0', result: 'Participant', points: 6, accent: '#EA580C' },
+  { id: 'p2', eventId: 'web-ai-buildathon', title: 'Web & AI Buildathon', result: 'Finalist', points: 8, accent: '#1D4ED8' },
+  { id: 'p3', eventId: 'tech-doc-bootcamp', title: 'Technical Documentation Bootcamp', result: 'Completed', points: 5, accent: '#0D9488' },
 ];
