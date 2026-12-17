@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+} from 'framer-motion';
 import { chapter, navLinks, palette } from '../../data/isteData';
 import { ArrowUpRight, ISTELogo, SparkIcon, TCETLogo } from '../graphics/BrandVectors';
 import { useCursorBind } from '../../context/CursorContext';
@@ -29,7 +35,7 @@ function NavTab({ to, label, active, hovered, onHover }) {
         }}
         onFocus={() => onHover(to)}
         aria-current={active ? 'page' : undefined}
-        className="relative block rounded-full px-4 py-2 font-sans text-sm font-bold"
+        className="relative flex items-center gap-1.5 rounded-full px-3.5 py-2 font-sans text-sm font-bold xl:px-4"
       >
         {hovered === to && !active && (
           <motion.span
@@ -45,7 +51,14 @@ function NavTab({ to, label, active, hovered, onHover }) {
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
           />
         )}
-        <span className={`relative z-10 inline-block transition-colors ${active ? 'text-iste-paper' : 'text-iste-ink'}`}>
+        {active && (
+          <span className="relative z-10 h-1.5 w-1.5 rounded-full bg-iste-orange" />
+        )}
+        <span
+          className={`relative z-10 inline-block transition-colors ${
+            active ? 'text-iste-paper' : 'text-iste-ink'
+          }`}
+        >
           {label}
         </span>
       </Link>
@@ -63,12 +76,12 @@ function Drawer({ open, pathname, onClose }) {
           aria-modal="true"
           aria-label="Site menu"
           className="fixed inset-0 z-[7990] lg:hidden"
-          initial={{ clipPath: 'circle(0% at 90% 6%)' }}
-          animate={{ clipPath: 'circle(150% at 90% 6%)' }}
-          exit={{ clipPath: 'circle(0% at 90% 6%)' }}
-          transition={{ duration: 0.52, ease: [0.76, 0, 0.24, 1] }}
+          initial={{ clipPath: 'circle(0% at 92% 6%)' }}
+          animate={{ clipPath: 'circle(150% at 92% 6%)' }}
+          exit={{ clipPath: 'circle(0% at 92% 6%)' }}
+          transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
         >
-          <nav className="flex h-full flex-col bg-iste-ink pt-[5.5rem] sm:pt-24">
+          <nav className="flex h-full flex-col bg-iste-ink pt-[6.25rem] sm:pt-28">
             <ul className="flex min-h-0 flex-1 flex-col">
               {navLinks.map((link, i) => {
                 const row = DRAWER_ROWS[i % DRAWER_ROWS.length];
@@ -82,7 +95,12 @@ function Drawer({ open, pathname, onClose }) {
                     animate={{
                       x: 0,
                       opacity: 1,
-                      transition: { delay: 0.18 + i * 0.05, type: 'spring', stiffness: 260, damping: 22 },
+                      transition: {
+                        delay: 0.16 + i * 0.05,
+                        type: 'spring',
+                        stiffness: 260,
+                        damping: 22,
+                      },
                     }}
                     exit={{ opacity: 0, transition: { duration: 0.14 } }}
                   >
@@ -97,7 +115,11 @@ function Drawer({ open, pathname, onClose }) {
                             {link.label}
                           </span>
                         </span>
-                        {active ? <SparkIcon size={24} color={row.fg} /> : <ArrowUpRight size={26} />}
+                        {active ? (
+                          <SparkIcon size={24} color={row.fg} />
+                        ) : (
+                          <ArrowUpRight size={26} />
+                        )}
                       </span>
                     </Link>
                   </motion.li>
@@ -121,11 +143,17 @@ export default function Navbar() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(null);
-  const { scrollYProgress } = useScroll();
+  const [scrolled, setScrolled] = useState(false);
+
+  const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 260, damping: 32 });
 
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    setScrolled(latest > 40);
+  });
+
   const isteBind = useCursorBind('click', 'HOME');
-  const tcetBind = useCursorBind('open', 'TCET');
+  const tcetBind = useCursorBind('open', 'TCET ↗');
   const menuBind = useCursorBind('click', 'MENU');
 
   useEffect(() => {
@@ -150,7 +178,7 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Live multi-accent scroll progress hairline */}
+      {/* Multi-accent scroll progress hairline */}
       <motion.div
         aria-hidden="true"
         style={{
@@ -163,74 +191,129 @@ export default function Navbar() {
       <Drawer open={open} pathname={pathname} onClose={() => setOpen(false)} />
 
       <header
-        className="pointer-events-none fixed inset-x-0 top-0 z-[8000] flex justify-center px-3 sm:px-6"
-        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
+        className="pointer-events-none fixed inset-x-0 top-0 z-[8000] px-4 sm:px-6 md:px-8"
+        style={{ paddingTop: 'max(0.85rem, env(safe-area-inset-top))' }}
       >
         <motion.nav
           aria-label="Primary"
-          initial={{ y: -80, opacity: 0 }}
+          initial={{ y: -70, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 250, damping: 22, delay: 0.25 }}
-          className="pointer-events-auto flex w-full max-w-6xl items-center justify-between gap-2 rounded-full border-[1.5px] border-iste-ink bg-iste-paper/95 px-2.5 py-1.5 shadow-hard backdrop-blur-md sm:px-3"
+          transition={{ type: 'spring', stiffness: 250, damping: 24, delay: 0.18 }}
+          className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3"
         >
-          {/* LEFT: Official TCET-ISTE Logo */}
-          <Link to="/" aria-label="TCET-ISTE home" {...isteBind} className="flex items-center">
-            <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
-              <ISTELogo height={40} />
+          {/* ─── ISLAND 1 (LEFT): Official TCET-ISTE Masthead Badge ─── */}
+          <Link
+            to="/"
+            aria-label="TCET-ISTE Student Chapter Home"
+            {...isteBind}
+            className="pointer-events-auto group"
+          >
+            <motion.div
+              whileHover={{ x: -1, y: -1, boxShadow: '5px 5px 0px #0B1248' }}
+              whileTap={{ x: 2, y: 2, boxShadow: '1px 1px 0px #0B1248' }}
+              style={{ boxShadow: '3px 3px 0px #0B1248' }}
+              className={`flex items-center gap-3 rounded-2xl border-[1.5px] border-iste-ink bg-white transition-all duration-200 ${
+                scrolled ? 'px-3 py-1.5' : 'px-3.5 py-2 sm:px-4'
+              }`}
+            >
+              <ISTELogo
+                imgClassName={`transition-all duration-200 ${
+                  scrolled ? 'h-9 sm:h-10' : 'h-11 sm:h-[50px]'
+                }`}
+              />
+              <div className="hidden border-l-[1.5px] border-iste-ink/15 pl-3 xl:block">
+                <p className="font-display text-sm font-extrabold leading-none tracking-tight text-iste-ink">
+                  TCET<span className="text-iste-orange">–</span>ISTE
+                </p>
+                <p className="mt-1 font-mono text-[9.5px] font-bold tracking-[0.14em] text-iste-body">
+                  CHAPTER · {chapter.term}
+                </p>
+              </div>
             </motion.div>
           </Link>
 
-          {/* CENTER: Floating Nav Tabs */}
-          <ul className="hidden items-center gap-0.5 lg:flex" onPointerLeave={() => setHovered(null)}>
-            {navLinks.map((link) => (
-              <NavTab
-                key={link.to}
-                to={link.to}
-                label={link.label}
-                active={isActivePath(pathname, link.to)}
-                hovered={hovered}
-                onHover={setHovered}
-              />
-            ))}
-          </ul>
+          {/* ─── ISLAND 2 (CENTER): Compact Floating Navigation Dock ─── */}
+          <div className="pointer-events-auto hidden lg:block">
+            <ul
+              onPointerLeave={() => setHovered(null)}
+              style={{ boxShadow: '3px 3px 0px #0B1248' }}
+              className={`flex items-center gap-0.5 rounded-full border-[1.5px] border-iste-ink bg-iste-paper/95 backdrop-blur-md transition-all duration-200 ${
+                scrolled ? 'p-1' : 'p-1.5'
+              }`}
+            >
+              {navLinks.map((link) => (
+                <NavTab
+                  key={link.to}
+                  to={link.to}
+                  label={link.label}
+                  active={isActivePath(pathname, link.to)}
+                  hovered={hovered}
+                  onHover={setHovered}
+                />
+              ))}
+            </ul>
+          </div>
 
-          {/* RIGHT: Official TCET Shield Logo + Hamburger */}
-          <div className="flex items-center gap-2">
+          {/* ─── ISLAND 3 (RIGHT): Official TCET Crest Plaque + Mobile Menu ─── */}
+          <div className="pointer-events-auto flex items-center gap-2.5">
             <a
               href={chapter.collegeUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Thakur College of Engineering & Technology website"
               {...tcetBind}
-              className="flex items-center"
+              className="group"
             >
-              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
-                <TCETLogo height={40} />
+              <motion.div
+                whileHover={{ x: -1, y: -1, boxShadow: '5px 5px 0px #0B1248' }}
+                whileTap={{ x: 2, y: 2, boxShadow: '1px 1px 0px #0B1248' }}
+                style={{ boxShadow: '3px 3px 0px #0B1248' }}
+                className={`flex items-center gap-2.5 rounded-2xl border-[1.5px] border-iste-ink bg-white transition-all duration-200 ${
+                  scrolled ? 'px-2.5 py-1.5' : 'px-3 py-1.5 sm:px-3.5 sm:py-2'
+                }`}
+              >
+                <div className="hidden text-right sm:block">
+                  <p className="font-display text-sm font-extrabold leading-none tracking-tight text-iste-ink">
+                    TCET
+                  </p>
+                  <p className="mt-1 font-mono text-[9.5px] font-bold tracking-[0.12em] text-iste-body">
+                    MUMBAI
+                  </p>
+                </div>
+                <TCETLogo
+                  imgClassName={`transition-all duration-200 ${
+                    scrolled ? 'h-9 sm:h-10' : 'h-11 sm:h-[52px]'
+                  }`}
+                />
               </motion.div>
             </a>
 
+            {/* Mobile / Tablet Portrait Menu Button */}
             <motion.button
               type="button"
               aria-label={open ? 'Close menu' : 'Open menu'}
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen((o) => !o)}
-              whileTap={{ scale: 0.9 }}
-              className="grid h-10 w-10 place-items-center rounded-full border-[1.5px] border-iste-ink bg-iste-yellow text-iste-ink lg:hidden"
+              whileTap={{ x: 2, y: 2, boxShadow: '1px 1px 0px #0B1248' }}
+              style={{ boxShadow: '3px 3px 0px #0B1248' }}
+              className={`grid place-items-center rounded-2xl border-[1.5px] border-iste-ink bg-iste-yellow text-iste-ink transition-all duration-200 lg:hidden ${
+                scrolled ? 'h-12 w-12' : 'h-[58px] w-[58px]'
+              }`}
               {...menuBind}
             >
-              <span className="relative block h-3.5 w-4.5">
+              <span className="relative block h-4 w-5">
                 <motion.span
-                  className="absolute left-0 top-0 block h-[2px] w-full rounded bg-iste-ink"
-                  animate={open ? { y: 6, rotate: 45 } : { y: 0, rotate: 0 }}
+                  className="absolute left-0 top-0 block h-[2.5px] w-full rounded bg-iste-ink"
+                  animate={open ? { y: 6.5, rotate: 45 } : { y: 0, rotate: 0 }}
                 />
                 <motion.span
-                  className="absolute left-0 top-[6px] block h-[2px] w-full rounded bg-iste-ink"
+                  className="absolute left-0 top-[6.5px] block h-[2.5px] w-full rounded bg-iste-ink"
                   animate={{ opacity: open ? 0 : 1, scaleX: open ? 0.2 : 1 }}
                 />
                 <motion.span
-                  className="absolute bottom-0 left-0 block h-[2px] w-full rounded bg-iste-ink"
-                  animate={open ? { y: -6, rotate: -45 } : { y: 0, rotate: 0 }}
+                  className="absolute bottom-0 left-0 block h-[2.5px] w-full rounded bg-iste-ink"
+                  animate={open ? { y: -6.5, rotate: -45 } : { y: 0, rotate: 0 }}
                 />
               </span>
             </motion.button>

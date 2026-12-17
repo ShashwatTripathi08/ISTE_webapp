@@ -85,60 +85,57 @@ function mulberry32(seed) {
    OFFICIAL LOGOS (Auto-tries .png / .jpg / .jpeg / .webp in public/)
    ═══════════════════════════════════════════════════════════════════ */
 
-/** Official TCET-ISTE Logo — LEFT of Header */
-export function ISTELogo({ height = 40, className = '', title = 'TCET-ISTE' }) {
+/** Official TCET-ISTE Logo — renders cleanly at full height in the Left Island */
+export function ISTELogo({
+  className = '',
+  imgClassName = 'h-11 sm:h-12',
+  title = 'TCET-ISTE',
+}) {
   const { src, onError } = useAutoImage(ISTE_LOGO_PATHS);
 
   if (src) {
     return (
-      <span
-        className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border-[1.5px] border-iste-ink/20 bg-white px-2.5 py-1 ${className}`}
-        style={{ height }}
-      >
-        <img
-          src={src}
-          alt={title}
-          onError={onError}
-          className="h-full w-auto max-w-[120px] object-contain"
-        />
-      </span>
+      <img
+        src={src}
+        alt={title}
+        onError={onError}
+        className={`w-auto max-w-[165px] object-contain ${imgClassName} ${className}`}
+      />
     );
   }
 
-  return <TCETISTEMonogram size={height} className={className} title={title} />;
+  return <TCETISTEMonogram size={42} className={className} title={title} />;
 }
 
-/** Official TCET Shield Logo — RIGHT of Header */
-export function TCETLogo({ height = 40, className = '', title = 'TCET Mumbai' }) {
+/** Official TCET Shield Logo — renders cleanly at full height in the Right Island */
+export function TCETLogo({
+  className = '',
+  imgClassName = 'h-11 sm:h-12',
+  title = 'TCET Mumbai',
+}) {
   const { src, onError } = useAutoImage(TCET_LOGO_PATHS);
 
   if (src) {
     return (
-      <span
-        className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border-[1.5px] border-iste-ink/20 bg-white px-2 py-1 ${className}`}
-        style={{ height }}
-      >
-        <img
-          src={src}
-          alt={title}
-          onError={onError}
-          className="h-full w-auto max-w-[82px] object-contain"
-        />
-      </span>
+      <img
+        src={src}
+        alt={title}
+        onError={onError}
+        className={`w-auto max-w-[110px] object-contain ${imgClassName} ${className}`}
+      />
     );
   }
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center rounded-full border-[1.5px] border-iste-ink bg-iste-ink px-3 font-mono text-[11px] font-bold tracking-wider text-white ${className}`}
-      style={{ height }}
+      className={`inline-flex h-10 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-iste-ink bg-iste-ink px-3 font-mono text-xs font-bold tracking-wider text-white ${className}`}
     >
       TCET
     </span>
   );
 }
 
-/** Square TCET-ISTE Monogram (ID Card & Certificate) */
+/** Square TCET-ISTE Monogram (ID Card, Checkout Terminal & Certificate) */
 export function TCETISTEMonogram({ size = 44, className = '', title = 'TCET-ISTE' }) {
   const { src, onError } = useAutoImage(ISTE_LOGO_PATHS);
 
